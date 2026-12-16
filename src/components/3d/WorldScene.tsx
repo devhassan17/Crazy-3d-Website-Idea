@@ -6,7 +6,7 @@ import { useStore } from '../../store/useStore';
 import { FlagshipPavilion } from './FlagshipPavilion';
 import { ProductDisplays } from './ProductDisplays';
 import { CameraRig } from './CameraRig';
-import { PostEffects } from './PostEffects';
+import { FpsMonitor, PostEffects } from './PostEffects';
 
 export const WorldScene: React.FC = () => {
   const lightingMood = useStore((s) => s.lightingMood);
@@ -154,8 +154,9 @@ export const WorldScene: React.FC = () => {
             color="#000000"
           />
 
-          {/* Custom WebGL2 HDR Selective Bloom & Film Grade Composer */}
-          <PostEffects />
+          {/* Live FPS Telemetry & Custom WebGL2 HDR Post-Processing (unmounts cleanly in Performance mode) */}
+          <FpsMonitor />
+          {graphicsQuality !== 'performance' && <PostEffects />}
         </Suspense>
       </Canvas>
     </div>

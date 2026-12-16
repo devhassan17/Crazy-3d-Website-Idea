@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -37,6 +37,11 @@ export const ProductStudioModal: React.FC = () => {
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
   const [autoRotate, setAutoRotate] = useState(true);
   const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    setSelectedSizeIdx(0);
+    setJustAdded(false);
+  }, [selectedProduct?.id]);
 
   if (!selectedProduct) return null;
 

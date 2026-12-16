@@ -13,6 +13,9 @@ import { useStore } from '../../store/useStore';
 import { playerState } from '../../utils/playerState';
 import { CREATOR_CONFIG } from '../../config/creator';
 
+const FLOOR_NORMAL_SCALE = new THREE.Vector2(0.18, 0.18);
+const WALNUT_NORMAL_SCALE = new THREE.Vector2(1.1, 1.1);
+
 /**
  * Instanced Architectural Walnut Ceiling Louvers (1 WebGL draw call for 32 beams)
  */
@@ -243,6 +246,7 @@ export const FlagshipPavilion: React.FC = () => {
         <planeGeometry args={[32, 32]} />
         {graphicsQuality !== 'performance' ? (
           <MeshReflectorMaterial
+            key={`reflector-${graphicsQuality}`}
             blur={graphicsQuality === 'ultra' ? [260, 90] : [180, 60]}
             resolution={graphicsQuality === 'ultra' ? 1024 : 512}
             mixBlur={0.85}
@@ -255,7 +259,7 @@ export const FlagshipPavilion: React.FC = () => {
             metalness={0.35}
             map={darkMarble.map}
             normalMap={darkMarble.normalMap}
-            normalScale={new THREE.Vector2(0.18, 0.18)}
+            normalScale={FLOOR_NORMAL_SCALE}
             roughnessMap={darkMarble.roughnessMap}
             mirror={0.55}
           />
@@ -345,7 +349,7 @@ export const FlagshipPavilion: React.FC = () => {
         <meshStandardMaterial
           map={walnutSlats.map}
           normalMap={walnutSlats.normalMap}
-          normalScale={new THREE.Vector2(1.1, 1.1)}
+          normalScale={WALNUT_NORMAL_SCALE}
           roughnessMap={walnutSlats.roughnessMap}
           roughness={0.65}
         />
