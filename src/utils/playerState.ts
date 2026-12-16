@@ -4,19 +4,19 @@
 export const playerState = {
   // Active camera position & smooth spring target (used in Guided + Freewalk modes)
   camX: 0,
-  camY: 2.15,
-  camZ: 13.0,
+  camY: 2.05,
+  camZ: 11.4,
   targetCamX: 0,
-  targetCamY: 2.15,
-  targetCamZ: 13.0,
+  targetCamY: 2.05,
+  targetCamZ: 11.4,
 
   // Smooth look-at focus point
   lookX: 0,
-  lookY: 1.75,
-  lookZ: -2.5,
+  lookY: 1.85,
+  lookZ: -1.2,
   targetLookX: 0,
-  targetLookY: 1.75,
-  targetLookZ: -2.5,
+  targetLookY: 1.85,
+  targetLookZ: -1.2,
 
   // Freewalk orientation
   yaw: 0,

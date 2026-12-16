@@ -267,7 +267,58 @@ export function createSkyDomeMaterial(): THREE.ShaderMaterial {
 }
 
 /**
- * 7. CUSTOM WEBGL2 POST-PROCESSING CINEMATIC GRADE SHADER
+ * 7. SOFT BILLOWING SHEER LINEN CURTAIN SHADER
+ * Real-time GPU cloth breeze displacement with warm translucent sunlight glow.
+ */
+export function createSheerCurtainMaterial(colorHex = '#F6F1E7'): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uColor: { value: new THREE.Color(colorHex) },
+      uLightTint: { value: new THREE.Color('#FFF3D9') }
+    },
+    vertexShader: /* glsl */ `
+      uniform float uTime;
+      varying vec2 vUv;
+      varying float vFold;
+
+      void main() {
+        vUv = uv;
+        vec3 pos = position;
+
+        // Vertical pleated drapery folds + gentle air breeze stronger near bottom hem
+        float hang = 1.0 - uv.y;
+        float pleat = sin(uv.x * 34.0) * 0.085;
+        float breeze = sin(uTime * 0.9 + uv.x * 5.0 + uv.y * 2.5) * 0.11 * hang * hang;
+        pos.z += pleat + breeze;
+
+        vFold = 0.5 + 0.5 * sin(uv.x * 34.0 + 0.6);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform vec3 uLightTint;
+      varying vec2 vUv;
+      varying float vFold;
+
+      void main() {
+        // Warm backlit translucency through sheer woven linen folds
+        vec3 col = mix(uColor * 0.84, uLightTint, vFold * 0.65);
+        // Subtle weave linen texture
+        float weave = 0.96 + 0.04 * sin(vUv.y * 240.0) * cos(vUv.x * 160.0);
+        float alpha = mix(0.42, 0.72, 1.0 - vFold);
+        gl_FragColor = vec4(col * weave, alpha);
+      }
+    `
+  });
+}
+
+/**
+ * 8. CUSTOM WEBGL2 POST-PROCESSING CINEMATIC GRADE SHADER
  * Applies subtle photographic vignette, micro-dithered grain (prevents dark banding),
  * and gentle filmic contrast polish on top of selective HDR bloom.
  */

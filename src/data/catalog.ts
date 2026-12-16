@@ -3,47 +3,47 @@ import { DepartmentZone, StoreProduct } from '../types';
 export const DEPARTMENT_ZONES: DepartmentZone[] = [
   {
     id: 'atrium',
-    name: 'Grand Atrium',
+    name: 'Grand Rotunda',
     shortName: 'Atrium',
-    subtitle: 'Architectural Flagship Overview',
-    cameraPos: [0, 2.15, 13.0],
-    cameraTarget: [0, 1.75, -2.5],
-    accentColor: '#D4AF37'
+    subtitle: 'Sunlit Vaulted Pavilion & Olive Courtyard',
+    cameraPos: [0, 2.05, 11.4],
+    cameraTarget: [0, 1.85, -1.2],
+    accentColor: '#C8A262'
   },
   {
     id: 'footwear',
     name: 'Footwear Gallery',
     shortName: 'Footwear',
-    subtitle: 'West Wing • Sculpted Technical Silhouettes',
-    cameraPos: [-5.4, 1.9, 0.2],
-    cameraTarget: [-10.8, 1.45, 0.0],
+    subtitle: 'West Arc • Sculpted Milan Silhouettes',
+    cameraPos: [-4.6, 1.88, 0.2],
+    cameraTarget: [-9.8, 1.42, -0.4],
     accentColor: '#E5E7EB'
   },
   {
     id: 'tech',
     name: 'Audio & Tech Pavilion',
     shortName: 'Audio & Tech',
-    subtitle: 'East Wing • CNC-Machined Acoustics & Optics',
-    cameraPos: [5.4, 1.9, 0.2],
-    cameraTarget: [10.8, 1.45, 0.0],
+    subtitle: 'East Arc • CNC-Machined Acoustics & Optics',
+    cameraPos: [4.6, 1.88, 0.2],
+    cameraTarget: [9.8, 1.42, -0.4],
     accentColor: '#94A3B8'
   },
   {
     id: 'horology',
     name: 'Horology & Optics Atelier',
     shortName: 'Horology',
-    subtitle: 'North Vault • Glass Vitrine Collection',
-    cameraPos: [0, 1.95, -5.8],
-    cameraTarget: [0, 1.5, -11.4],
-    accentColor: '#D4AF37'
+    subtitle: 'North Vault • Blown-Glass Bell Cloches',
+    cameraPos: [0, 1.9, -4.8],
+    cameraTarget: [0, 1.46, -10.1],
+    accentColor: '#C8A262'
   },
   {
     id: 'fragrance',
     name: 'Fragrance & Objects',
     shortName: 'Fragrance',
-    subtitle: 'Central Island • Crystal Flacons & Vessels',
-    cameraPos: [0, 2.0, 4.6],
-    cameraTarget: [0, 1.32, -0.5],
+    subtitle: 'Central Olive Tree Island • Crystal Flacons',
+    cameraPos: [0, 1.9, 5.1],
+    cameraTarget: [0, 1.3, 0.4],
     accentColor: '#B87D4B'
   }
 ];
@@ -80,10 +80,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'crimson-ice', name: 'Volcanic / Bone', primary: '#991B1B', secondary: '#E5E7EB', accent: '#111827' }
     ],
     display: {
-      position: [-10.8, 1.24, 4.4],
-      rotationY: Math.PI / 2 - 0.35,
-      focusCam: [-7.6, 1.72, 4.4],
-      focusTarget: [-10.8, 1.36, 4.4],
+      position: [-9.3, 1.22, 3.5],
+      rotationY: Math.PI / 2 - 0.5,
+      focusCam: [-6.4, 1.72, 2.9],
+      focusTarget: [-9.3, 1.38, 3.5],
       floatAnimation: true
     }
   },
@@ -114,10 +114,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'espresso', name: 'Roasted Espresso', primary: '#4A2E20', secondary: '#18181B', accent: '#D4AF37' }
     ],
     display: {
-      position: [-10.8, 1.24, 0.0],
-      rotationY: Math.PI / 2 - 0.3,
-      focusCam: [-7.6, 1.72, 0.0],
-      focusTarget: [-10.8, 1.38, 0.0],
+      position: [-10.1, 1.22, -0.4],
+      rotationY: Math.PI / 2 - 0.2,
+      focusCam: [-6.9, 1.72, -0.4],
+      focusTarget: [-10.1, 1.38, -0.4],
       floatAnimation: true
     }
   },
@@ -148,10 +148,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'olive-noir', name: 'Cypress / Black', primary: '#3A4A3E', secondary: '#121417', accent: '#D4AF37' }
     ],
     display: {
-      position: [-10.8, 1.24, -4.4],
-      rotationY: Math.PI / 2 - 0.35,
-      focusCam: [-7.6, 1.72, -4.4],
-      focusTarget: [-10.8, 1.36, -4.4],
+      position: [-9.2, 1.22, -4.3],
+      rotationY: Math.PI / 2 + 0.25,
+      focusCam: [-6.4, 1.72, -3.5],
+      focusTarget: [-9.2, 1.38, -4.3],
       floatAnimation: true
     }
   },
@@ -187,10 +187,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'champagne', name: 'Champagne Gold', primary: '#D8C39E', secondary: '#2E2620', accent: '#F3D98B', metalness: 0.92, roughness: 0.18 }
     ],
     display: {
-      position: [10.8, 1.1, 4.4],
-      rotationY: -Math.PI / 2 + 0.35,
-      focusCam: [7.6, 1.72, 4.4],
-      focusTarget: [10.8, 1.48, 4.4]
+      position: [9.3, 1.1, 3.5],
+      rotationY: -Math.PI / 2 + 0.45,
+      focusCam: [6.4, 1.72, 2.9],
+      focusTarget: [9.3, 1.46, 3.5]
     }
   },
   {
@@ -220,10 +220,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'bronze-walnut', name: 'Espresso / Copper', primary: '#3A2820', secondary: '#B87D4B', accent: '#F59E0B', metalness: 0.8, roughness: 0.25 }
     ],
     display: {
-      position: [10.8, 1.1, 0.0],
+      position: [10.1, 1.1, -0.4],
       rotationY: -Math.PI / 2,
-      focusCam: [7.6, 1.72, 0.0],
-      focusTarget: [10.8, 1.48, 0.0]
+      focusCam: [6.9, 1.72, -0.4],
+      focusTarget: [10.1, 1.46, -0.4]
     }
   },
   {
@@ -253,10 +253,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'titanium-ed', name: 'Safari Titanium', primary: '#6B705C', secondary: '#1F221C', accent: '#D4AF37', metalness: 0.82, roughness: 0.28 }
     ],
     display: {
-      position: [10.8, 1.1, -4.4],
-      rotationY: -Math.PI / 2 - 0.25,
-      focusCam: [7.6, 1.72, -4.4],
-      focusTarget: [10.8, 1.42, -4.4]
+      position: [9.2, 1.1, -4.3],
+      rotationY: -Math.PI / 2 - 0.35,
+      focusCam: [6.4, 1.72, -3.5],
+      focusTarget: [9.2, 1.42, -4.3]
     }
   },
 
@@ -290,10 +290,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'emerald-ti', name: 'Titanium / British Green', primary: '#C8CFD8', secondary: '#143D2B', accent: '#D4AF37', metalness: 0.95, roughness: 0.14 }
     ],
     display: {
-      position: [-4.4, 1.14, -11.4],
-      rotationY: 0.22,
-      focusCam: [-4.4, 1.72, -8.3],
-      focusTarget: [-4.4, 1.44, -11.4],
+      position: [-4.1, 1.1, -9.6],
+      rotationY: 0.35,
+      focusCam: [-3.3, 1.72, -6.7],
+      focusTarget: [-4.1, 1.42, -9.6],
       hasVitrine: true
     }
   },
@@ -324,10 +324,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'platinum-noir', name: '950 Platinum / Midnight', primary: '#DCE1E8', secondary: '#0F172A', accent: '#38BDF8', metalness: 0.96, roughness: 0.1 }
     ],
     display: {
-      position: [0.0, 1.14, -11.4],
+      position: [0.0, 1.1, -10.3],
       rotationY: 0,
-      focusCam: [0.0, 1.72, -8.3],
-      focusTarget: [0.0, 1.44, -11.4],
+      focusCam: [0.0, 1.72, -7.2],
+      focusTarget: [0.0, 1.42, -10.3],
       hasVitrine: true
     }
   },
@@ -358,10 +358,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'silver-cobalt', name: 'Raw Silver / Cobalt', primary: '#D1D5DB', secondary: '#1E3A8A', accent: '#38BDF8', metalness: 0.95, roughness: 0.14 }
     ],
     display: {
-      position: [4.4, 1.14, -11.4],
-      rotationY: -0.22,
-      focusCam: [4.4, 1.72, -8.3],
-      focusTarget: [4.4, 1.42, -11.4],
+      position: [4.1, 1.1, -9.6],
+      rotationY: -0.35,
+      focusCam: [3.3, 1.72, -6.7],
+      focusTarget: [4.1, 1.42, -9.6],
       hasVitrine: true
     }
   },
@@ -396,10 +396,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'rose-cuir', name: 'Rose Cuir Edition', primary: '#881337', secondary: '#D4AF37', accent: '#FDA4AF' }
     ],
     display: {
-      position: [-1.75, 0.95, -0.5],
-      rotationY: 0.25,
-      focusCam: [-1.75, 1.65, 2.2],
-      focusTarget: [-1.75, 1.26, -0.5]
+      position: [-1.22, 0.96, 0.80],
+      rotationY: -0.55,
+      focusCam: [-2.4, 1.65, 2.7],
+      focusTarget: [-1.22, 1.25, 0.80]
     }
   },
   {
@@ -429,10 +429,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'jade-vetiver', name: 'Emerald / Brushed Gold', primary: '#065F46', secondary: '#D4AF37', accent: '#6EE7B7' }
     ],
     display: {
-      position: [0.0, 0.95, -0.5],
+      position: [0.0, 0.96, 1.28],
       rotationY: 0,
-      focusCam: [0.0, 1.65, 2.2],
-      focusTarget: [0.0, 1.26, -0.5]
+      focusCam: [0.0, 1.65, 3.6],
+      focusTarget: [0.0, 1.25, 1.28]
     }
   },
   {
@@ -462,10 +462,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       { id: 'terracotta', name: 'Sienna Clay / Gold', primary: '#8C4A32', secondary: '#D4AF37', accent: '#FDE68A' }
     ],
     display: {
-      position: [1.75, 0.95, -0.5],
-      rotationY: -0.25,
-      focusCam: [1.75, 1.65, 2.2],
-      focusTarget: [1.75, 1.26, -0.5]
+      position: [1.22, 0.96, 0.80],
+      rotationY: 0.55,
+      focusCam: [2.4, 1.65, 2.7],
+      focusTarget: [1.22, 1.25, 0.80]
     }
   }
 ];

@@ -7,14 +7,12 @@ export interface PBRTextureSet {
 }
 
 /**
- * Converts a grayscale height canvas into a true tangent-space RGB Normal Map
- * using a Sobel filter so WebGL directional & environment lights catch realistic micro-relief.
+ * Sobel height-to-tangent-space Normal Map generator for realistic micro-surface lighting.
  */
-function generateNormalFromHeight(heightCanvas: HTMLCanvasElement, strength = 1.6): HTMLCanvasElement {
+function generateNormalFromHeight(heightCanvas: HTMLCanvasElement, strength = 1.5): HTMLCanvasElement {
   const w = heightCanvas.width;
   const h = heightCanvas.height;
-  const hCtx = heightCanvas.getContext('2d')!;
-  const src = hCtx.getImageData(0, 0, w, h).data;
+  const src = heightCanvas.getContext('2d')!.getImageData(0, 0, w, h).data;
 
   const outCanvas = document.createElement('canvas');
   outCanvas.width = w;
@@ -45,14 +43,10 @@ function generateNormalFromHeight(heightCanvas: HTMLCanvasElement, strength = 1.
       const dZ = 1.0;
 
       const invLen = 1.0 / Math.sqrt(dX * dX + dY * dY + dZ * dZ);
-      const nx = -dX * invLen;
-      const ny = -dY * invLen;
-      const nz = dZ * invLen;
-
       const idx = (y * w + x) * 4;
-      dst[idx] = Math.round((nx * 0.5 + 0.5) * 255);
-      dst[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-      dst[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      dst[idx] = Math.round((-dX * invLen * 0.5 + 0.5) * 255);
+      dst[idx + 1] = Math.round((-dY * invLen * 0.5 + 0.5) * 255);
+      dst[idx + 2] = Math.round((dZ * invLen * 0.5 + 0.5) * 255);
       dst[idx + 3] = 255;
     }
   }
@@ -81,7 +75,6 @@ class PBRTextureEngine {
   private pbrCache = new Map<string, PBRTextureSet>();
   private flatCache = new Map<string, THREE.CanvasTexture>();
 
-  // Deterministic pseudo-random helper so patterns look clean & repeatable
   private seeded(seed: number) {
     let s = seed % 2147483647;
     return () => {
@@ -90,8 +83,185 @@ class PBRTextureEngine {
     };
   }
 
-  /** Honed Roman Travertine Stone (Paired Albedo + Normal + Roughness) */
-  public getTravertinePBR(repeatX = 4, repeatY = 4): PBRTextureSet {
+  /**
+   * Hand-Troweled Venetian Limewash Plaster (Warm Organic Luxury Boutique Walls)
+   */
+  public getLimewashPlasterPBR(repeatX = 6, repeatY = 2): PBRTextureSet {
+    const key = `plaster_${repeatX}_${repeatY}`;
+    if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
+
+    const size = 512;
+    const rand = this.seeded(5123);
+
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = size;
+    colorCanvas.height = size;
+    const cCtx = colorCanvas.getContext('2d')!;
+
+    const heightCanvas = document.createElement('canvas');
+    heightCanvas.width = size;
+    heightCanvas.height = size;
+    const hCtx = heightCanvas.getContext('2d')!;
+
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = size;
+    roughCanvas.height = size;
+    const rCtx = roughCanvas.getContext('2d')!;
+
+    // Warm Mediterranean ivory-sandstone plaster base
+    cCtx.fillStyle = '#E6DDD0';
+    cCtx.fillRect(0, 0, size, size);
+    hCtx.fillStyle = '#888888';
+    hCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = '#B8B8B8';
+    rCtx.fillRect(0, 0, size, size);
+
+    // Organic overlapping limewash trowel clouds
+    for (let i = 0; i < 160; i++) {
+      const gx = rand() * size;
+      const gy = rand() * size;
+      const rx = 28 + rand() * 88;
+      const ry = 18 + rand() * 64;
+      const lighter = rand() > 0.45;
+      const grad = cCtx.createRadialGradient(gx, gy, 2, gx, gy, rx);
+      grad.addColorStop(
+        0,
+        lighter ? 'rgba(244, 238, 228, 0.24)' : 'rgba(186, 172, 152, 0.2)'
+      );
+      grad.addColorStop(1, 'rgba(230, 221, 208, 0)');
+      cCtx.fillStyle = grad;
+      cCtx.beginPath();
+      cCtx.ellipse(gx, gy, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+      cCtx.fill();
+
+      const hv = lighter ? 155 : 108;
+      const hGrad = hCtx.createRadialGradient(gx, gy, 2, gx, gy, rx * 0.8);
+      hGrad.addColorStop(0, `rgba(${hv}, ${hv}, ${hv}, 0.25)`);
+      hGrad.addColorStop(1, 'rgba(136, 136, 136, 0)');
+      hCtx.fillStyle = hGrad;
+      hCtx.fillRect(gx - rx, gy - rx, rx * 2, rx * 2);
+
+      const rv = lighter ? 165 : 210;
+      rCtx.fillStyle = `rgba(${rv}, ${rv}, ${rv}, 0.14)`;
+      rCtx.beginPath();
+      rCtx.arc(gx, gy, rx * 0.6, 0, Math.PI * 2);
+      rCtx.fill();
+    }
+
+    // Fine mineral sand grain
+    for (let i = 0; i < 3500; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const delta = (rand() - 0.5) * 28;
+      const v = (212 + delta) | 0;
+      cCtx.fillStyle = `rgba(${v}, ${(v - 8) | 0}, ${(v - 18) | 0}, 0.16)`;
+      cCtx.fillRect(x, y, 1.5, 1.5);
+    }
+
+    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.25);
+    const set: PBRTextureSet = {
+      map: configureTexture(colorCanvas, repeatX, repeatY, true),
+      normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
+      roughnessMap: configureTexture(roughCanvas, repeatX, repeatY, false)
+    };
+    this.pbrCache.set(key, set);
+    return set;
+  }
+
+  /**
+   * Honed Warm Italian Limestone & Subtle Terrazzo Gallery Floor
+   */
+  public getHonedLimestonePBR(repeatX = 6, repeatY = 6): PBRTextureSet {
+    const key = `limestone_${repeatX}_${repeatY}`;
+    if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
+
+    const size = 512;
+    const rand = this.seeded(8411);
+
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = size;
+    colorCanvas.height = size;
+    const cCtx = colorCanvas.getContext('2d')!;
+
+    const heightCanvas = document.createElement('canvas');
+    heightCanvas.width = size;
+    heightCanvas.height = size;
+    const hCtx = heightCanvas.getContext('2d')!;
+
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = size;
+    roughCanvas.height = size;
+    const rCtx = roughCanvas.getContext('2d')!;
+
+    // Warm satin travertine-limestone base
+    cCtx.fillStyle = '#D5CBBF';
+    cCtx.fillRect(0, 0, size, size);
+    hCtx.fillStyle = '#A8A8A8';
+    hCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = '#707070';
+    rCtx.fillRect(0, 0, size, size);
+
+    // Soft natural stone clouds
+    for (let i = 0; i < 65; i++) {
+      const gx = rand() * size;
+      const gy = rand() * size;
+      const gr = 35 + rand() * 95;
+      const grad = cCtx.createRadialGradient(gx, gy, 2, gx, gy, gr);
+      grad.addColorStop(0, rand() > 0.5 ? 'rgba(232, 224, 212, 0.35)' : 'rgba(176, 164, 148, 0.25)');
+      grad.addColorStop(1, 'rgba(213, 203, 191, 0)');
+      cCtx.fillStyle = grad;
+      cCtx.fillRect(0, 0, size, size);
+    }
+
+    // Subtle organic terrazzo stone aggregate chips
+    const chipPalette = ['#B8AA98', '#E9E2D8', '#968775', '#C7B8A2', '#6E6459'];
+    for (let i = 0; i < 420; i++) {
+      const cx = rand() * size;
+      const cy = rand() * size;
+      const r = 1.2 + rand() * 3.4;
+      cCtx.fillStyle = chipPalette[(rand() * chipPalette.length) | 0];
+      cCtx.globalAlpha = 0.38;
+      cCtx.beginPath();
+      cCtx.ellipse(cx, cy, r, r * (0.5 + rand() * 0.7), rand() * Math.PI, 0, Math.PI * 2);
+      cCtx.fill();
+
+      rCtx.fillStyle = 'rgba(55, 55, 55, 0.45)';
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      rCtx.fill();
+    }
+    cCtx.globalAlpha = 1.0;
+
+    // Fine architectural slab joints (subtle, refined)
+    const tile = 256;
+    cCtx.strokeStyle = 'rgba(128, 118, 106, 0.28)';
+    cCtx.lineWidth = 1.5;
+    hCtx.strokeStyle = '#484848';
+    hCtx.lineWidth = 2.5;
+    rCtx.strokeStyle = '#DCDCDC';
+    rCtx.lineWidth = 2.5;
+
+    for (let p = 0; p <= size; p += tile) {
+      cCtx.beginPath(); cCtx.moveTo(p, 0); cCtx.lineTo(p, size); cCtx.stroke();
+      cCtx.beginPath(); cCtx.moveTo(0, p); cCtx.lineTo(size, p); cCtx.stroke();
+      hCtx.beginPath(); hCtx.moveTo(p, 0); hCtx.lineTo(p, size); hCtx.stroke();
+      hCtx.beginPath(); hCtx.moveTo(0, p); hCtx.lineTo(size, p); hCtx.stroke();
+      rCtx.beginPath(); rCtx.moveTo(p, 0); rCtx.lineTo(p, size); rCtx.stroke();
+      rCtx.beginPath(); rCtx.moveTo(0, p); rCtx.lineTo(size, p); rCtx.stroke();
+    }
+
+    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.3);
+    const set: PBRTextureSet = {
+      map: configureTexture(colorCanvas, repeatX, repeatY, true),
+      normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
+      roughnessMap: configureTexture(roughCanvas, repeatX, repeatY, false)
+    };
+    this.pbrCache.set(key, set);
+    return set;
+  }
+
+  /** Honed Roman Travertine Stone for Fluted Columns & Sculptural Pedestals */
+  public getTravertinePBR(repeatX = 3, repeatY = 2): PBRTextureSet {
     const key = `travertine_${repeatX}_${repeatY}`;
     if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
 
@@ -113,63 +283,40 @@ class PBRTextureEngine {
     roughCanvas.height = size;
     const rCtx = roughCanvas.getContext('2d')!;
 
-    // Base warm cream-sandstone tone
-    cCtx.fillStyle = '#DDD3C3';
+    cCtx.fillStyle = '#E0D5C5';
     cCtx.fillRect(0, 0, size, size);
     hCtx.fillStyle = '#B8B8B8';
     hCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#787878';
+    rCtx.fillStyle = '#7C7C7C';
     rCtx.fillRect(0, 0, size, size);
 
-    // Sedimentary horizontal mineral veins
     for (let y = 0; y < size; y += 3) {
-      const wave = Math.sin(y * 0.045) * 8 + (rand() - 0.5) * 14;
-      const r = Math.min(255, Math.max(0, 218 + wave));
-      const g = Math.min(255, Math.max(0, 206 + wave * 0.92));
-      const b = Math.min(255, Math.max(0, 188 + wave * 0.85));
-      cCtx.fillStyle = `rgba(${r | 0}, ${g | 0}, ${b | 0}, 0.42)`;
+      const wave = Math.sin(y * 0.045) * 9 + (rand() - 0.5) * 14;
+      const r = Math.min(255, Math.max(0, 222 + wave)) | 0;
+      const g = Math.min(255, Math.max(0, 210 + wave * 0.92)) | 0;
+      const b = Math.min(255, Math.max(0, 192 + wave * 0.85)) | 0;
+      cCtx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.45)`;
       cCtx.fillRect(0, y, size, 3 + rand() * 3);
 
-      const hVal = Math.min(255, Math.max(0, 180 + wave * 2.2)) | 0;
-      hCtx.fillStyle = `rgba(${hVal}, ${hVal}, ${hVal}, 0.35)`;
+      const hv = Math.min(255, Math.max(0, 180 + wave * 2.2)) | 0;
+      hCtx.fillStyle = `rgba(${hv}, ${hv}, ${hv}, 0.35)`;
       hCtx.fillRect(0, y, size, 3);
     }
 
-    // Subtle natural travertine micro-pores
-    for (let i = 0; i < 650; i++) {
+    for (let i = 0; i < 600; i++) {
       const px = rand() * size;
       const py = rand() * size;
-      const pw = 3 + rand() * 14;
+      const pw = 3 + rand() * 16;
       const ph = 1 + rand() * 2.2;
-      cCtx.fillStyle = 'rgba(130, 114, 92, 0.22)';
+      cCtx.fillStyle = 'rgba(136, 120, 98, 0.24)';
       cCtx.fillRect(px, py, pw, ph);
-      hCtx.fillStyle = 'rgba(70, 70, 70, 0.45)';
+      hCtx.fillStyle = 'rgba(72, 72, 72, 0.48)';
       hCtx.fillRect(px, py, pw, ph);
-      rCtx.fillStyle = 'rgba(195, 195, 195, 0.55)';
+      rCtx.fillStyle = 'rgba(205, 205, 205, 0.55)';
       rCtx.fillRect(px, py, pw, ph);
     }
 
-    // Large architectural ashlar slab grout seams
-    const tile = 256;
-    cCtx.strokeStyle = 'rgba(95, 84, 70, 0.32)';
-    cCtx.lineWidth = 2;
-    hCtx.strokeStyle = '#303030';
-    hCtx.lineWidth = 3;
-    rCtx.strokeStyle = '#E0E0E0';
-    rCtx.lineWidth = 3;
-
-    for (let x = 0; x <= size; x += tile) {
-      cCtx.beginPath(); cCtx.moveTo(x, 0); cCtx.lineTo(x, size); cCtx.stroke();
-      hCtx.beginPath(); hCtx.moveTo(x, 0); hCtx.lineTo(x, size); hCtx.stroke();
-      rCtx.beginPath(); rCtx.moveTo(x, 0); rCtx.lineTo(x, size); rCtx.stroke();
-    }
-    for (let y = 0; y <= size; y += tile) {
-      cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(size, y); cCtx.stroke();
-      hCtx.beginPath(); hCtx.moveTo(0, y); hCtx.lineTo(size, y); hCtx.stroke();
-      rCtx.beginPath(); rCtx.moveTo(0, y); rCtx.lineTo(size, y); rCtx.stroke();
-    }
-
-    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.8);
+    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.7);
     const set: PBRTextureSet = {
       map: configureTexture(colorCanvas, repeatX, repeatY, true),
       normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
@@ -179,8 +326,8 @@ class PBRTextureEngine {
     return set;
   }
 
-  /** Honed Obsidian / Nero Marquina Basalt Marble for Gallery Floor & Vitrines */
-  public getDarkMarblePBR(repeatX = 6, repeatY = 6): PBRTextureSet {
+  /** Honed Nero Marquina / Charcoal Marble for Horology & Tech Pedestals */
+  public getDarkMarblePBR(repeatX = 2, repeatY = 2): PBRTextureSet {
     const key = `dark_marble_${repeatX}_${repeatY}`;
     if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
 
@@ -202,77 +349,30 @@ class PBRTextureEngine {
     roughCanvas.height = size;
     const rCtx = roughCanvas.getContext('2d')!;
 
-    // Deep charcoal-basalt stone base
-    cCtx.fillStyle = '#15181E';
+    cCtx.fillStyle = '#1D2026';
     cCtx.fillRect(0, 0, size, size);
     hCtx.fillStyle = '#909090';
     hCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#484848';
+    rCtx.fillStyle = '#525252';
     rCtx.fillRect(0, 0, size, size);
 
-    // Subtle tonal slab clouds
-    for (let i = 0; i < 45; i++) {
-      const gx = rand() * size;
-      const gy = rand() * size;
-      const gr = 40 + rand() * 110;
-      const grad = cCtx.createRadialGradient(gx, gy, 2, gx, gy, gr);
-      grad.addColorStop(0, 'rgba(38, 42, 52, 0.25)');
-      grad.addColorStop(1, 'rgba(21, 24, 30, 0)');
-      cCtx.fillStyle = grad;
-      cCtx.fillRect(0, 0, size, size);
-
-      const rGrad = rCtx.createRadialGradient(gx, gy, 2, gx, gy, gr);
-      rGrad.addColorStop(0, 'rgba(110, 110, 110, 0.35)');
-      rGrad.addColorStop(1, 'rgba(65, 65, 65, 0)');
-      rCtx.fillStyle = rGrad;
-      rCtx.fillRect(0, 0, size, size);
-    }
-
-    // Fine gold & silver calcite mineral veins
-    for (let v = 0; v < 16; v++) {
+    for (let v = 0; v < 22; v++) {
       const isGold = v % 3 === 0;
-      cCtx.strokeStyle = isGold ? 'rgba(212, 175, 55, 0.22)' : 'rgba(210, 218, 230, 0.14)';
+      cCtx.strokeStyle = isGold ? 'rgba(214, 180, 102, 0.26)' : 'rgba(220, 224, 232, 0.18)';
       cCtx.lineWidth = 0.6 + rand() * 1.4;
-      rCtx.strokeStyle = 'rgba(30, 30, 30, 0.6)';
-      rCtx.lineWidth = 1.5;
-
       let vx = rand() * size;
       let vy = 0;
       cCtx.beginPath();
-      rCtx.beginPath();
       cCtx.moveTo(vx, vy);
-      rCtx.moveTo(vx, vy);
       while (vy < size) {
-        vx += (rand() - 0.48) * 34;
+        vx += (rand() - 0.48) * 36;
         vy += 20 + rand() * 28;
         cCtx.lineTo(vx, vy);
-        rCtx.lineTo(vx, vy);
       }
       cCtx.stroke();
-      rCtx.stroke();
     }
 
-    // Large architectural floor tile lines
-    const tile = 256;
-    cCtx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-    cCtx.lineWidth = 2;
-    hCtx.strokeStyle = '#202020';
-    hCtx.lineWidth = 3;
-    rCtx.strokeStyle = '#D0D0D0';
-    rCtx.lineWidth = 3;
-
-    for (let x = 0; x <= size; x += tile) {
-      cCtx.beginPath(); cCtx.moveTo(x, 0); cCtx.lineTo(x, size); cCtx.stroke();
-      hCtx.beginPath(); hCtx.moveTo(x, 0); hCtx.lineTo(x, size); hCtx.stroke();
-      rCtx.beginPath(); rCtx.moveTo(x, 0); rCtx.lineTo(x, size); rCtx.stroke();
-    }
-    for (let y = 0; y <= size; y += tile) {
-      cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(size, y); cCtx.stroke();
-      hCtx.beginPath(); hCtx.moveTo(0, y); hCtx.lineTo(size, y); hCtx.stroke();
-      rCtx.beginPath(); rCtx.moveTo(0, y); rCtx.lineTo(size, y); rCtx.stroke();
-    }
-
-    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.5);
+    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.1);
     const set: PBRTextureSet = {
       map: configureTexture(colorCanvas, repeatX, repeatY, true),
       normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
@@ -282,13 +382,13 @@ class PBRTextureEngine {
     return set;
   }
 
-  /** Architectural Fluted Walnut Timber Paneling (Paired PBR) */
-  public getWalnutSlatsPBR(repeatX = 5, repeatY = 2): PBRTextureSet {
-    const key = `walnut_${repeatX}_${repeatY}`;
+  /** Warm Natural Oak & Walnut Wood Grain (Curved Boutique Millwork & Lounge Tables) */
+  public getWarmWalnutPBR(repeatX = 3, repeatY = 2): PBRTextureSet {
+    const key = `warm_walnut_${repeatX}_${repeatY}`;
     if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
 
     const size = 512;
-    const rand = this.seeded(3391);
+    const rand = this.seeded(4492);
 
     const colorCanvas = document.createElement('canvas');
     colorCanvas.width = size;
@@ -305,99 +405,27 @@ class PBRTextureEngine {
     roughCanvas.height = size;
     const rCtx = roughCanvas.getContext('2d')!;
 
-    // Deep acoustic felt backing between slats
-    cCtx.fillStyle = '#121010';
-    cCtx.fillRect(0, 0, size, size);
-    hCtx.fillStyle = '#181818';
-    hCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#F0F0F0';
-    rCtx.fillRect(0, 0, size, size);
-
-    const slatPitch = 32;
-    const slatW = 22;
-
-    for (let x = 0; x < size; x += slatPitch) {
-      const tone = (rand() - 0.5) * 18;
-      const grad = cCtx.createLinearGradient(x, 0, x + slatW, 0);
-      grad.addColorStop(0, `rgb(${(72 + tone) | 0}, ${(46 + tone * 0.7) | 0}, ${(28 + tone * 0.5) | 0})`);
-      grad.addColorStop(0.5, `rgb(${(102 + tone) | 0}, ${(66 + tone * 0.7) | 0}, ${(42 + tone * 0.5) | 0})`);
-      grad.addColorStop(1, `rgb(${(66 + tone) | 0}, ${(42 + tone * 0.7) | 0}, ${(25 + tone * 0.5) | 0})`);
-      cCtx.fillStyle = grad;
-      cCtx.fillRect(x + 2, 0, slatW, size);
-
-      // Vertical wood grain streaks
-      cCtx.fillStyle = 'rgba(30, 16, 8, 0.22)';
-      for (let g = 0; g < 6; g++) {
-        cCtx.fillRect(x + 3 + rand() * (slatW - 4), 0, 1.2, size);
-      }
-
-      // Elevated slat height profile
-      const hGrad = hCtx.createLinearGradient(x + 2, 0, x + 2 + slatW, 0);
-      hGrad.addColorStop(0, '#909090');
-      hGrad.addColorStop(0.2, '#E5E5E5');
-      hGrad.addColorStop(0.8, '#E5E5E5');
-      hGrad.addColorStop(1, '#909090');
-      hCtx.fillStyle = hGrad;
-      hCtx.fillRect(x + 2, 0, slatW, size);
-
-      // Satin oiled walnut roughness
-      rCtx.fillStyle = '#707070';
-      rCtx.fillRect(x + 2, 0, slatW, size);
-    }
-
-    const normalCanvas = generateNormalFromHeight(heightCanvas, 2.6);
-    const set: PBRTextureSet = {
-      map: configureTexture(colorCanvas, repeatX, repeatY, true),
-      normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
-      roughnessMap: configureTexture(roughCanvas, repeatX, repeatY, false)
-    };
-    this.pbrCache.set(key, set);
-    return set;
-  }
-
-  /** Brushed Architectural Titanium Metal (Paired PBR) */
-  public getBrushedMetalPBR(repeatX = 3, repeatY = 2): PBRTextureSet {
-    const key = `metal_${repeatX}_${repeatY}`;
-    if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
-
-    const size = 256;
-    const rand = this.seeded(9921);
-
-    const colorCanvas = document.createElement('canvas');
-    colorCanvas.width = size;
-    colorCanvas.height = size;
-    const cCtx = colorCanvas.getContext('2d')!;
-
-    const heightCanvas = document.createElement('canvas');
-    heightCanvas.width = size;
-    heightCanvas.height = size;
-    const hCtx = heightCanvas.getContext('2d')!;
-
-    const roughCanvas = document.createElement('canvas');
-    roughCanvas.width = size;
-    roughCanvas.height = size;
-    const rCtx = roughCanvas.getContext('2d')!;
-
-    cCtx.fillStyle = '#242830';
+    cCtx.fillStyle = '#6E4B32';
     cCtx.fillRect(0, 0, size, size);
     hCtx.fillStyle = '#808080';
     hCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#555555';
+    rCtx.fillStyle = '#7E7E7E';
     rCtx.fillRect(0, 0, size, size);
 
-    // Fine brushed hairline streaks
-    for (let i = 0; i < 900; i++) {
-      const y = rand() * size;
-      const v = 30 + rand() * 35;
-      cCtx.fillStyle = `rgba(${v + 25}, ${v + 28}, ${v + 34}, 0.25)`;
-      cCtx.fillRect(0, y, size, 1);
+    for (let x = 0; x < size; x += 2) {
+      const wave = Math.sin(x * 0.08) * 14 + (rand() - 0.5) * 16;
+      const r = Math.min(255, Math.max(0, 112 + wave)) | 0;
+      const g = Math.min(255, Math.max(0, 76 + wave * 0.72)) | 0;
+      const b = Math.min(255, Math.max(0, 50 + wave * 0.52)) | 0;
+      cCtx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      cCtx.fillRect(x, 0, 2, size);
 
-      const hv = (110 + rand() * 40) | 0;
+      const hv = Math.min(255, Math.max(0, 128 + wave * 1.8)) | 0;
       hCtx.fillStyle = `rgb(${hv}, ${hv}, ${hv})`;
-      hCtx.fillRect(0, y, size, 1);
+      hCtx.fillRect(x, 0, 2, size);
     }
 
-    const normalCanvas = generateNormalFromHeight(heightCanvas, 0.9);
+    const normalCanvas = generateNormalFromHeight(heightCanvas, 1.4);
     const set: PBRTextureSet = {
       map: configureTexture(colorCanvas, repeatX, repeatY, true),
       normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
@@ -407,39 +435,86 @@ class PBRTextureEngine {
     return set;
   }
 
-  /** Minimalist Architectural Wall Branding / Department Header Sign */
-  public getGallerySignTexture(title: string, subtitle: string, accent = '#D4AF37'): THREE.CanvasTexture {
-    const key = `sign_${title}_${subtitle}`;
+  /** Soft Tactile Cream Bouclé Upholstery Texture for Sculptural Lounge Sofas */
+  public getBoucleFabricPBR(repeatX = 4, repeatY = 4): PBRTextureSet {
+    const key = `boucle_${repeatX}_${repeatY}`;
+    if (this.pbrCache.has(key)) return this.pbrCache.get(key)!;
+
+    const size = 256;
+    const rand = this.seeded(6182);
+
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = size;
+    colorCanvas.height = size;
+    const cCtx = colorCanvas.getContext('2d')!;
+
+    const heightCanvas = document.createElement('canvas');
+    heightCanvas.width = size;
+    heightCanvas.height = size;
+    const hCtx = heightCanvas.getContext('2d')!;
+
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = size;
+    roughCanvas.height = size;
+    const rCtx = roughCanvas.getContext('2d')!;
+
+    cCtx.fillStyle = '#EFE9DF';
+    cCtx.fillRect(0, 0, size, size);
+    hCtx.fillStyle = '#808080';
+    hCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = '#DFDFDF';
+    rCtx.fillRect(0, 0, size, size);
+
+    // Woven wool bouclé nubs
+    for (let i = 0; i < 4500; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const v = (218 + (rand() - 0.5) * 34) | 0;
+      cCtx.fillStyle = `rgb(${v}, ${(v - 6) | 0}, ${(v - 14) | 0})`;
+      cCtx.beginPath();
+      cCtx.arc(x, y, 1.1 + rand() * 1.3, 0, Math.PI * 2);
+      cCtx.fill();
+
+      const hv = (95 + rand() * 120) | 0;
+      hCtx.fillStyle = `rgb(${hv}, ${hv}, ${hv})`;
+      hCtx.fillRect(x, y, 2, 2);
+    }
+
+    const normalCanvas = generateNormalFromHeight(heightCanvas, 2.2);
+    const set: PBRTextureSet = {
+      map: configureTexture(colorCanvas, repeatX, repeatY, true),
+      normalMap: configureTexture(normalCanvas, repeatX, repeatY, false),
+      roughnessMap: configureTexture(roughCanvas, repeatX, repeatY, false)
+    };
+    this.pbrCache.set(key, set);
+    return set;
+  }
+
+  /** Refined Embossed Gallery Typography Plaque (Translucent Ivory/Stone Feel) */
+  public getGallerySignTexture(title: string, subtitle: string): THREE.CanvasTexture {
+    const key = `sign_v2_${title}_${subtitle}`;
     if (this.flatCache.has(key)) return this.flatCache.get(key)!;
 
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
-    canvas.height = 256;
+    canvas.height = 220;
     const ctx = canvas.getContext('2d')!;
 
-    ctx.fillStyle = '#0D0F14';
-    ctx.fillRect(0, 0, 1024, 256);
+    ctx.clearRect(0, 0, 1024, 220);
 
-    // Subtle hairline gold architectural frame
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(18, 18, 988, 220);
-
-    // Main title
+    // Subtle dark brushed bronze text on stone feel
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#F8FAFC';
-    ctx.font = '600 64px "Space Grotesk", sans-serif';
-    ctx.fillText(title, 512, 106);
+    ctx.fillStyle = '#1E1B18';
+    ctx.font = '500 58px "Space Grotesk", sans-serif';
+    ctx.fillText(title, 512, 86);
 
-    // Subtle accent bar
-    ctx.fillStyle = accent;
-    ctx.fillRect(452, 152, 120, 2);
+    ctx.fillStyle = '#A67C46';
+    ctx.fillRect(462, 134, 100, 2);
 
-    // Subtitle
-    ctx.fillStyle = '#D4AF37';
-    ctx.font = '500 22px "JetBrains Mono", monospace';
-    ctx.fillText(subtitle.toUpperCase(), 512, 192);
+    ctx.fillStyle = '#6E5A44';
+    ctx.font = '500 20px "JetBrains Mono", monospace';
+    ctx.fillText(subtitle.toUpperCase(), 512, 168);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 8;
@@ -448,9 +523,9 @@ class PBRTextureEngine {
     return tex;
   }
 
-  /** Physical 3D Studio Creator Plaque Texture inside the Flagship Atrium */
+  /** Physical 3D Studio Creator Plaque Texture */
   public getCreatorPlaqueTexture(studioName: string, roleTitle: string): THREE.CanvasTexture {
-    const key = `plaque_${studioName}`;
+    const key = `plaque_v2_${studioName}`;
     if (this.flatCache.has(key)) return this.flatCache.get(key)!;
 
     const canvas = document.createElement('canvas');
@@ -459,43 +534,42 @@ class PBRTextureEngine {
     const ctx = canvas.getContext('2d')!;
 
     const grad = ctx.createLinearGradient(0, 0, 512, 640);
-    grad.addColorStop(0, '#0D1016');
-    grad.addColorStop(1, '#151922');
+    grad.addColorStop(0, '#F5F0E7');
+    grad.addColorStop(1, '#E6DCCB');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 640);
 
-    ctx.strokeStyle = '#D4AF37';
+    ctx.strokeStyle = '#B8925A';
     ctx.lineWidth = 3;
-    ctx.strokeRect(20, 20, 472, 600);
+    ctx.strokeRect(22, 22, 468, 596);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#D4AF37';
-    ctx.font = '600 18px "JetBrains Mono", monospace';
-    ctx.fillText('WEBGL2 FLAGSHIP CONCEPT', 256, 92);
+    ctx.fillStyle = '#9A743E';
+    ctx.font = '600 17px "JetBrains Mono", monospace';
+    ctx.fillText('INTERACTIVE 3D WEBGL SHOWROOM', 256, 94);
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 40px "Space Grotesk", sans-serif';
-    ctx.fillText('WANT A 3D', 256, 185);
-    ctx.fillText('STORE LIKE', 256, 238);
-    ctx.fillText('THIS?', 256, 291);
+    ctx.fillStyle = '#181614';
+    ctx.font = '600 38px "Space Grotesk", sans-serif';
+    ctx.fillText('COMMISSION', 256, 185);
+    ctx.fillText('YOUR OWN', 256, 236);
+    ctx.fillText('3D STORE', 256, 287);
 
-    ctx.fillStyle = '#D4AF37';
-    ctx.fillRect(196, 336, 120, 3);
+    ctx.fillStyle = '#B8925A';
+    ctx.fillRect(206, 332, 100, 2);
 
-    ctx.fillStyle = '#E5E7EB';
-    ctx.font = '600 26px "Space Grotesk", sans-serif';
-    ctx.fillText(studioName.toUpperCase(), 256, 400);
+    ctx.fillStyle = '#2A2520';
+    ctx.font = '600 24px "Space Grotesk", sans-serif';
+    ctx.fillText(studioName.toUpperCase(), 256, 396);
 
-    ctx.fillStyle = '#9CA3AF';
-    ctx.font = '400 18px Inter, sans-serif';
-    ctx.fillText(roleTitle.slice(0, 34), 256, 442);
+    ctx.fillStyle = '#6B5E50';
+    ctx.font = '400 17px Inter, sans-serif';
+    ctx.fillText(roleTitle.slice(0, 34), 256, 438);
 
-    // Call to action button visual
-    ctx.fillStyle = '#D4AF37';
-    ctx.fillRect(96, 505, 320, 62);
-    ctx.fillStyle = '#090A0D';
-    ctx.font = '700 20px "Space Grotesk", sans-serif';
-    ctx.fillText('TAP TO COMMISSION →', 256, 543);
+    ctx.fillStyle = '#181614';
+    ctx.fillRect(92, 502, 328, 62);
+    ctx.fillStyle = '#F5F0E7';
+    ctx.font = '600 19px "Space Grotesk", sans-serif';
+    ctx.fillText('TAP TO CONTACT ME →', 256, 540);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 8;
@@ -506,4 +580,3 @@ class PBRTextureEngine {
 }
 
 export const pbrTextures = new PBRTextureEngine();
-

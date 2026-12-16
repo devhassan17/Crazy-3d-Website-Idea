@@ -77,30 +77,31 @@ export const PostEffects: React.FC = () => {
     return { composer, renderTarget, renderPass, bloomPass, outputPass, gradePass };
   }, [gl, scene, camera, graphicsQuality]);
 
-  // Synchronize lighting mood grading & HDR bloom strength
+  // Synchronize lighting mood grading & refined real-life photographic bloom
   useEffect(() => {
     const { bloomPass, gradePass } = pipeline;
     if (lightingMood === 'night') {
-      bloomPass.strength = 0.56;
-      bloomPass.threshold = 0.82;
-      bloomPass.radius = 0.62;
-      gradePass.uniforms.uVignetteStrength.value = 0.28;
-      gradePass.uniforms.uContrast.value = 1.06;
-      gradePass.uniforms.uSaturation.value = 1.08;
+      bloomPass.strength = 0.42;
+      bloomPass.threshold = 0.92;
+      bloomPass.radius = 0.55;
+      gradePass.uniforms.uVignetteStrength.value = 0.24;
+      gradePass.uniforms.uContrast.value = 1.05;
+      gradePass.uniforms.uSaturation.value = 1.05;
     } else if (lightingMood === 'studio') {
-      bloomPass.strength = 0.24;
-      bloomPass.threshold = 0.96;
+      bloomPass.strength = 0.16;
+      bloomPass.threshold = 1.08;
+      bloomPass.radius = 0.35;
+      gradePass.uniforms.uVignetteStrength.value = 0.1;
+      gradePass.uniforms.uContrast.value = 1.02;
+      gradePass.uniforms.uSaturation.value = 1.01;
+    } else {
+      // Natural Milan Daylight — crisp architectural stone with whisper-soft highlight glow
+      bloomPass.strength = 0.2;
+      bloomPass.threshold = 1.04;
       bloomPass.radius = 0.42;
       gradePass.uniforms.uVignetteStrength.value = 0.14;
       gradePass.uniforms.uContrast.value = 1.03;
-      gradePass.uniforms.uSaturation.value = 1.02;
-    } else {
-      bloomPass.strength = 0.36;
-      bloomPass.threshold = 0.9;
-      bloomPass.radius = 0.54;
-      gradePass.uniforms.uVignetteStrength.value = 0.22;
-      gradePass.uniforms.uContrast.value = 1.04;
-      gradePass.uniforms.uSaturation.value = 1.06;
+      gradePass.uniforms.uSaturation.value = 1.04;
     }
   }, [pipeline, lightingMood]);
 

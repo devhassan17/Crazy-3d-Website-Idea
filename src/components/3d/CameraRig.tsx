@@ -173,21 +173,19 @@ export const CameraRig: React.FC = () => {
         let nx = playerState.camX + moveVec.x;
         let nz = playerState.camZ + moveVec.z;
 
-        // Room & pedestal collision limits
-        nx = Math.max(-9.3, Math.min(9.3, nx));
-        nz = Math.max(-9.6, Math.min(13.8, nz));
+        // Smooth circular rotunda perimeter collision (radius 11.8m)
+        const rad = Math.hypot(nx, nz);
+        if (rad > 11.8) {
+          nx = (nx / rad) * 11.8;
+          nz = (nz / rad) * 11.8;
+        }
 
-        // Central Atrium Island obstacle box (X: -3.0..3.0, Z: -2.0..1.0)
-        if (nx > -3.1 && nx < 3.1 && nz > -2.1 && nz < 1.1) {
-          const dLeft = Math.abs(nx + 3.1);
-          const dRight = Math.abs(nx - 3.1);
-          const dTop = Math.abs(nz + 2.1);
-          const dBot = Math.abs(nz - 1.1);
-          const m = Math.min(dLeft, dRight, dTop, dBot);
-          if (m === dLeft) nx = -3.12;
-          else if (m === dRight) nx = 3.12;
-          else if (m === dTop) nz = -2.12;
-          else nz = 1.12;
+        // Smooth circular collision around central olive-tree fragrance counter ([0, -0.5], r = 3.1m)
+        const distCenter = Math.hypot(nx, nz + 0.5);
+        if (distCenter < 3.1) {
+          const ang = Math.atan2(nz + 0.5, nx);
+          nx = Math.cos(ang) * 3.12;
+          nz = -0.5 + Math.sin(ang) * 3.12;
         }
 
         playerState.camX = nx;

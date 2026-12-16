@@ -83,7 +83,7 @@ export const ProductStudioModal: React.FC = () => {
         {/* ======================================================== */}
         {/* LEFT: LIVE 360° INTERACTIVE WEBGL TURNTABLE STUDIO       */}
         {/* ======================================================== */}
-        <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] bg-gradient-to-b from-[#151822] via-[#0E1016] to-[#08090D] border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] bg-gradient-to-b from-[#EAE3D7] via-[#D8CFC2] to-[#BEB3A3] border-b lg:border-b-0 lg:border-r border-white/10">
           {/* Top Studio Badges */}
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
             {selectedProduct.badge && (
@@ -139,15 +139,15 @@ export const ProductStudioModal: React.FC = () => {
               <directionalLight position={[4, 6, 4]} intensity={1.9} color="#FFF8EC" />
               <directionalLight position={[-4, 3, -3]} intensity={0.9} color="#BAE6FD" />
 
-              {/* Turntable Architectural Pedestal */}
+              {/* Warm Honed Stone Architectural Turntable */}
               <group position={[0, -0.34, 0]}>
                 <mesh position={[0, -0.04, 0]}>
                   <cylinderGeometry args={[0.68, 0.72, 0.08, 48]} />
-                  <meshStandardMaterial color="#12141A" metalness={0.75} roughness={0.24} />
+                  <meshStandardMaterial color="#DFD5C5" metalness={0.08} roughness={0.44} />
                 </mesh>
                 <mesh position={[0, 0.002, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                  <torusGeometry args={[0.67, 0.007, 10, 64]} />
-                  <meshStandardMaterial color="#D4AF37" metalness={0.95} roughness={0.14} />
+                  <torusGeometry args={[0.67, 0.008, 10, 64]} />
+                  <meshStandardMaterial color="#C8A262" metalness={0.95} roughness={0.14} />
                 </mesh>
 
                 <SculptedProductModel
@@ -156,7 +156,7 @@ export const ProductStudioModal: React.FC = () => {
                   scale={1.32}
                 />
 
-                <ContactShadows position={[0, 0.005, 0]} opacity={0.65} scale={2.5} blur={2.2} far={1.5} />
+                <ContactShadows position={[0, 0.005, 0]} opacity={0.45} scale={2.5} blur={2.4} far={1.5} color="#3B3127" />
               </group>
 
               <OrbitControls

@@ -186,13 +186,21 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 
   glideToFloorPoint: (x, z) => {
-    // Clamp inside navigable gallery floor
-    const clampedX = Math.max(-9.2, Math.min(9.2, x));
-    const clampedZ = Math.max(-9.5, Math.min(13.2, z));
+    // Clamp inside circular navigable rotunda gallery (radius 11.8m)
+    let clampedX = x;
+    let clampedZ = z;
+    const radial = Math.hypot(clampedX, clampedZ);
+    if (radial > 11.6) {
+      clampedX = (clampedX / radial) * 11.6;
+      clampedZ = (clampedZ / radial) * 11.6;
+    }
 
-    // Avoid standing inside central atrium table
-    if (Math.abs(clampedX) < 3.1 && clampedZ > -2.1 && clampedZ < 1.1) {
-      return;
+    // Keep outside the circular central olive-tree fragrance counter (center [0, -0.5], radius 3.1m)
+    const distCenter = Math.hypot(clampedX, clampedZ + 0.5);
+    if (distCenter < 3.15) {
+      const ang = Math.atan2(clampedZ + 0.5, clampedX);
+      clampedX = Math.cos(ang) * 3.2;
+      clampedZ = -0.5 + Math.sin(ang) * 3.2;
     }
 
     const dx = clampedX - playerState.camX;
