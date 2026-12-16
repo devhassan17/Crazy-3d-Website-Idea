@@ -279,7 +279,7 @@ export const useStore = create<StoreState>((set, get) => ({
     get().showToast(`Lighting Mood: ${labels[mood]}`);
   },
 
-  graphicsQuality: 'ultra',
+  graphicsQuality: 'performance',
   setGraphicsQuality: (quality) => {
     sounds.playClick();
     set({ graphicsQuality: quality });

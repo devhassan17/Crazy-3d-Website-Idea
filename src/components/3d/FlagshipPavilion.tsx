@@ -670,12 +670,13 @@ export const FlagshipPavilion: React.FC = () => {
           />
         ) : (
           <meshStandardMaterial
-            color={isNight ? '#827C74' : '#D9D0C3'}
+            color={isNight ? '#6E6962' : '#D9D0C3'}
             map={limestoneFloor.map}
             normalMap={limestoneFloor.normalMap}
+            normalScale={FLOOR_NORMAL_SCALE}
             roughnessMap={limestoneFloor.roughnessMap}
-            roughness={0.42}
-            metalness={0.05}
+            roughness={0.34}
+            metalness={0.14}
           />
         )}
       </mesh>
