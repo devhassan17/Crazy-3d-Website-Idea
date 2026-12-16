@@ -4,7 +4,6 @@ import { MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import { pbrTextures } from '../../utils/pbrTextures';
 import {
-  createAtriumDustMaterial,
   createFloorRippleMaterial,
   createSheerCurtainMaterial,
   createSkyDomeMaterial,
@@ -656,18 +655,18 @@ export const FlagshipPavilion: React.FC = () => {
             blur={graphicsQuality === 'ultra' ? [420, 140] : [260, 90]}
             resolution={graphicsQuality === 'ultra' ? 1024 : 512}
             mixBlur={0.92}
-            mixStrength={isNight ? 1.55 : isStudio ? 0.85 : 0.95}
-            roughness={0.46}
+            mixStrength={isNight ? 1.75 : isStudio ? 0.85 : 0.95}
+            roughness={isNight ? 0.42 : 0.46}
             depthScale={0.5}
             minDepthThreshold={0.4}
             maxDepthThreshold={1.3}
-            color={isNight ? '#827C74' : isStudio ? '#E2DDD5' : '#D9D0C3'}
+            color={isNight ? '#6E6962' : isStudio ? '#E2DDD5' : '#D9D0C3'}
             metalness={0.08}
             map={limestoneFloor.map}
             normalMap={limestoneFloor.normalMap}
             normalScale={FLOOR_NORMAL_SCALE}
             roughnessMap={limestoneFloor.roughnessMap}
-            mirror={0.32}
+            mirror={isNight ? 0.38 : 0.32}
           />
         ) : (
           <meshStandardMaterial
@@ -706,7 +705,7 @@ export const FlagshipPavilion: React.FC = () => {
       <mesh position={[0, 3.7, 0]} receiveShadow>
         <cylinderGeometry args={[15.0, 15.0, 7.5, 64, 1, true, 0.26 * Math.PI, 1.48 * Math.PI]} />
         <meshStandardMaterial
-          color={isNight ? '#7E766B' : '#EFE7DB'}
+          color={isNight ? '#686158' : '#EFE7DB'}
           map={plasterWalls.map}
           normalMap={plasterWalls.normalMap}
           normalScale={PLASTER_NORMAL_SCALE}
@@ -765,7 +764,7 @@ export const FlagshipPavilion: React.FC = () => {
       {/* Sculpted Parabolic Vaulted Dome Ceiling & Glowing Circular Oculus Skylight */}
       <mesh geometry={domeGeo} receiveShadow>
         <meshStandardMaterial
-          color={isNight ? '#6A645B' : '#EFE8DD'}
+          color={isNight ? '#524D46' : '#EFE8DD'}
           map={plasterWalls.map}
           roughness={0.86}
           side={THREE.BackSide}
@@ -796,14 +795,26 @@ export const FlagshipPavilion: React.FC = () => {
         {Array.from({ length: 12 }).map((_, i) => {
           const ang = (i / 12) * Math.PI * 2;
           return (
-            <mesh
+            <group
               key={`spot-${i}`}
               position={[Math.sin(ang) * 9.4, -0.14, Math.cos(ang) * 9.4]}
               rotation={[0.35, ang, 0]}
             >
-              <cylinderGeometry args={[0.055, 0.068, 0.22, 14]} />
-              <meshStandardMaterial color="#1F1D1A" metalness={0.75} roughness={0.28} />
-            </mesh>
+              <mesh>
+                <cylinderGeometry args={[0.055, 0.068, 0.22, 14]} />
+                <meshStandardMaterial color="#1F1D1A" metalness={0.78} roughness={0.28} />
+              </mesh>
+              {/* Warm 2700K Architectural Museum Spotlight Bulb */}
+              <mesh position={[0, -0.105, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[0.052, 16]} />
+                <meshStandardMaterial
+                  color="#FFF9EB"
+                  emissive="#FFD591"
+                  emissiveIntensity={isNight ? 2.4 : 0.55}
+                  toneMapped={false}
+                />
+              </mesh>
+            </group>
           );
         })}
       </group>
@@ -860,6 +871,28 @@ export const FlagshipPavilion: React.FC = () => {
 
         {/* Living Sculptural Indoor Olive Tree rising toward the Oculus Skylight */}
         <IndoorOliveTree position={[0, 0.88, 0]} />
+
+        {/* Architectural Warm Ground Uplights grazing the Olive Tree Canopy at Night */}
+        {isNight && (
+          <>
+            <pointLight position={[0, 1.35, 0]} color="#FFC470" intensity={9} distance={7.5} decay={2} />
+            {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((ang, i) => (
+              <mesh
+                key={`tree-uplight-${i}`}
+                position={[Math.cos(ang) * 0.72, 0.91, Math.sin(ang) * 0.72]}
+                rotation={[-Math.PI / 2, 0, 0]}
+              >
+                <circleGeometry args={[0.065, 16]} />
+                <meshStandardMaterial
+                  color="#FFF8E6"
+                  emissive="#FFCC80"
+                  emissiveIntensity={2.1}
+                  toneMapped={false}
+                />
+              </mesh>
+            ))}
+          </>
+        )}
       </group>
 
       {/* ======================================================== */}
@@ -908,52 +941,8 @@ export const FlagshipPavilion: React.FC = () => {
         </group>
       </group>
 
-      {/* Real-Life Arched Niches, Water Reflection Pool, Garment Rail, Mirror, Planters & Animated Figures */}
+      {/* Real-Life Arched Niches, Water Reflection Pool, Garment Rail, Mirror, Planters & Fine-Art Prints */}
       <RealLifeDetails />
     </group>
   );
-};
-
-/**
- * GPU-Animated Volumetric Atrium Light Motes
- */
-const AtriumDustMotes: React.FC<{ visible: boolean }> = ({ visible }) => {
-  const material = useMemo(() => createAtriumDustMaterial('#F7E2AF'), []);
-
-  const geometry = useMemo(() => {
-    const count = 90;
-    const positions = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-    const phases = new Float32Array(count);
-
-    for (let i = 0; i < count; i++) {
-      const r = Math.random() * 5.2;
-      const a = Math.random() * Math.PI * 2;
-      positions[i * 3] = Math.cos(a) * r;
-      positions[i * 3 + 1] = 1.2 + Math.random() * 7.2;
-      positions[i * 3 + 2] = Math.sin(a) * r;
-      scales[i] = 0.5 + Math.random() * 1.1;
-      phases[i] = Math.random() * Math.PI * 2;
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
-    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
-    return geo;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-      material.dispose();
-    };
-  }, [geometry, material]);
-
-  useFrame(({ clock }) => {
-    material.uniforms.uTime.value = clock.getElapsedTime();
-  });
-
-  if (!visible) return null;
-  return <points geometry={geometry} material={material} />;
 };

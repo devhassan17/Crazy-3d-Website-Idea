@@ -267,7 +267,7 @@ export const useStore = create<StoreState>((set, get) => ({
     get().flyToProduct(product, true);
   },
 
-  lightingMood: 'daylight',
+  lightingMood: 'night',
   setLightingMood: (mood) => {
     sounds.playClick();
     set({ lightingMood: mood });

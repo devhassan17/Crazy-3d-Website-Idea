@@ -62,7 +62,9 @@ const ProductStation: React.FC<ProductStationProps> = ({
   const setHoveredProductId = useStore((s) => s.setHoveredProductId);
   const focusedProductId = useStore((s) => s.focusedProductId);
   const activeModal = useStore((s) => s.activeModal);
+  const lightingMood = useStore((s) => s.lightingMood);
   const selectedColorwayId = useStore((s) => s.selectedColorways[product.id]);
+  const isNight = lightingMood === 'night';
 
   const [hovered, setHovered] = useState(false);
   const modelWrapRef = useRef<THREE.Group>(null);
@@ -139,14 +141,14 @@ const ProductStation: React.FC<ProductStationProps> = ({
             <meshStandardMaterial color="#B89660" metalness={0.92} roughness={0.22} />
           </mesh>
 
-          {/* Physical Real-Life Brass & Stone Display Riser for Footwear (Grounded, NOT Floating!) */}
+          {/* Physical Real-Life Brass & Stone Display Riser for Footwear (Grounded Flush!) */}
           {isFootwear && (
             <group position={[0, 1.09, 0]} rotation={[0, product.display.rotationY, 0]}>
-              <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.38, 0.4, 0.08, 36]} />
-                <meshStandardMaterial color="#F2ECE2" roughness={0.5} />
+              <mesh position={[0, 0.045, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.38, 0.4, 0.09, 36]} />
+                <meshStandardMaterial color={isNight ? '#D9D1C4' : '#F2ECE2'} roughness={0.54} />
               </mesh>
-              <mesh position={[0, 0.082, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <mesh position={[0, 0.091, 0]} rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[0.375, 0.006, 8, 36]} />
                 <meshStandardMaterial color="#B89660" metalness={0.9} roughness={0.22} />
               </mesh>
@@ -177,23 +179,33 @@ const ProductStation: React.FC<ProductStationProps> = ({
         </group>
       )}
 
-      {/* Minimalist Museum Gallery Card on Hover/Focus (Zero Glow, Zero Ping Dots) */}
+      {/* Minimalist Museum Gallery Card on Hover/Focus (Adapts to Night & Day Moods) */}
       {isActive && activeModal === null && (
         <Html position={[0, py + 0.9, 0]} center distanceFactor={9} zIndexRange={[25, 0]}>
           <div
             onClick={handleClick}
-            className="cursor-pointer bg-[#F7F4EE]/95 backdrop-blur-md px-3.5 py-2 rounded-sm shadow-lg border border-black/15 flex items-center gap-3 whitespace-nowrap animate-fadeIn pointer-events-auto"
+            className={`cursor-pointer backdrop-blur-md px-3.5 py-2 rounded-sm shadow-xl border flex items-center gap-3 whitespace-nowrap animate-fadeIn pointer-events-auto ${
+              isNight
+                ? 'bg-[#141311]/92 border-white/15 text-[#F5F2EB]'
+                : 'bg-[#F7F4EE]/95 border-black/15 text-[#151412]'
+            }`}
           >
             <span
-              className="w-2.5 h-2.5 rounded-full border border-black/20 flex-shrink-0"
+              className={`w-2.5 h-2.5 rounded-full border flex-shrink-0 ${
+                isNight ? 'border-white/30' : 'border-black/20'
+              }`}
               style={{ backgroundColor: colorway.primary }}
             />
             <div className="flex flex-col">
-              <span className="font-sans text-xs font-medium text-[#151412] leading-tight">
+              <span className="font-sans text-xs font-medium leading-tight">
                 {product.name}
               </span>
-              <span className="font-mono text-[10px] text-[#6B645B] mt-0.5">
-                ${product.price.toLocaleString()} — View piece
+              <span
+                className={`font-mono text-[10px] mt-0.5 ${
+                  isNight ? 'text-[#B5AEA2]' : 'text-[#6B645B]'
+                }`}
+              >
+                ${product.price.toLocaleString()} — Inspect in 3D
               </span>
             </div>
           </div>

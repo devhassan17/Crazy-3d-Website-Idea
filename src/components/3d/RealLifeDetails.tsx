@@ -343,9 +343,9 @@ export const RealLifeDetails: React.FC = () => {
   const dappleMat = useMemo(() => createDappledSunMaterial(), []);
 
   useEffect(() => {
-    waterMat.uniforms.uIntensity.value = isNight ? 0.5 : isStudio ? 0.7 : 1.05;
-    waterMat.uniforms.uShallowColor.value.set(isNight ? '#283A4A' : '#8AA3A3');
-    waterMat.uniforms.uDeepColor.value.set(isNight ? '#111A26' : '#3E5459');
+    waterMat.uniforms.uIntensity.value = isNight ? 0.72 : isStudio ? 0.7 : 1.05;
+    waterMat.uniforms.uShallowColor.value.set(isNight ? '#3C546B' : '#8AA3A3');
+    waterMat.uniforms.uDeepColor.value.set(isNight ? '#0E1724' : '#3E5459');
 
     dappleMat.uniforms.uStrength.value = isNight ? 0.03 : isStudio ? 0.07 : 0.19;
     dappleMat.uniforms.uSunColor.value.set(isNight ? '#93C5FD' : '#FFE8B6');

@@ -15,8 +15,11 @@ export const ProductStudioModal: React.FC = () => {
     setProductColorway,
     addToCart,
     wishlistIds,
-    toggleWishlist
+    toggleWishlist,
+    lightingMood
   } = useStore();
+
+  const isNight = lightingMood === 'night';
 
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
   const [autoRotate, setAutoRotate] = useState(true);
@@ -63,69 +66,103 @@ export const ProductStudioModal: React.FC = () => {
           <X className="w-4 h-4" />
         </button>
 
-        {/* Left: Sunlit Studio 360° Turntable */}
-        <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] bg-gradient-to-b from-[#EDE7DD] via-[#E2DACD] to-[#D4CABA] border-b lg:border-b-0 lg:border-r border-[#DED7CB]">
+        {/* Left: Photorealistic Commercial Studio 360° Turntable */}
+        <div
+          className={`lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] border-b lg:border-b-0 lg:border-r transition-colors ${
+            isNight
+              ? 'bg-gradient-to-b from-[#1C1A17] via-[#131210] to-[#0B0A09] border-[#2C2824]'
+              : 'bg-gradient-to-b from-[#EDE7DD] via-[#E2DACD] to-[#D4CABA] border-[#DED7CB]'
+          }`}
+        >
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
             {selectedProduct.badge && (
-              <span className="bg-[#171614] text-[#F7F4EE] font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-sm">
+              <span
+                className={`font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-sm ${
+                  isNight ? 'bg-[#F5F2EB] text-[#141311]' : 'bg-[#171614] text-[#F7F4EE]'
+                }`}
+              >
                 {selectedProduct.badge}
               </span>
             )}
-            <span className="bg-[#F7F4EE]/85 border border-black/10 text-[#6B645B] font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-sm">
-              360° Object View
+            <span
+              className={`font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-sm border ${
+                isNight
+                  ? 'bg-[#171614]/85 border-white/15 text-[#D8D1C6]'
+                  : 'bg-[#F7F4EE]/85 border-black/10 text-[#6B645B]'
+              }`}
+            >
+              360° Macro View
             </span>
           </div>
 
           <Canvas
             dpr={[1, 2]}
-            camera={{ position: [0.95, 0.72, 1.35], fov: 36 }}
+            camera={{ position: [0.95, 0.72, 1.35], fov: 35 }}
             gl={{
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.08
+              toneMappingExposure: isNight ? 1.15 : 1.08
             }}
             className="w-full h-full cursor-grab active:cursor-grabbing"
           >
             <Suspense fallback={null}>
+              {/* 3-Point Commercial Photography Softbox Environment */}
               <Environment frames={1} resolution={256}>
+                <color attach="background" args={[isNight ? '#121110' : '#E6DFD3']} />
+                {/* Overhead Diffused Key Strip */}
                 <Lightformer
                   form="rect"
-                  intensity={3.2}
-                  color="#FFFFFF"
-                  position={[0, 5, 2]}
-                  rotation={[Math.PI / 3, 0, 0]}
-                  scale={[6, 6, 1]}
+                  intensity={isNight ? 3.8 : 3.2}
+                  color="#FFF9EE"
+                  position={[0, 5.5, 1.8]}
+                  rotation={[Math.PI / 2.6, 0, 0]}
+                  scale={[5.5, 4.5, 1]}
                 />
+                {/* Warm Side Specular Rim Strip (Highlights leather grain, brass & watch lugs) */}
                 <Lightformer
                   form="rect"
-                  intensity={2.4}
-                  color="#FFF2DC"
-                  position={[-4, 2, 2]}
-                  rotation={[0, Math.PI / 2, 0]}
-                  scale={[5, 3, 1]}
+                  intensity={isNight ? 3.2 : 2.4}
+                  color="#FFE4BC"
+                  position={[-4.5, 2.2, 2.5]}
+                  rotation={[0, Math.PI / 2.3, 0]}
+                  scale={[4.5, 3.2, 1]}
                 />
+                {/* Cool Counter-Rim Fill (Separates dark silhouettes cleanly) */}
                 <Lightformer
                   form="rect"
-                  intensity={2.0}
-                  color="#E8F0FA"
-                  position={[4, 2, -2]}
-                  rotation={[0, -Math.PI / 2, 0]}
-                  scale={[5, 3, 1]}
+                  intensity={isNight ? 2.6 : 2.0}
+                  color={isNight ? '#A8C5E8' : '#E8F0FA'}
+                  position={[4.5, 2.4, -2.5]}
+                  rotation={[0, -Math.PI / 1.6, 0]}
+                  scale={[5, 3.5, 1]}
+                />
+                {/* Subtle Front Fill Card (Keeps watch dials & perfume labels crisp) */}
+                <Lightformer
+                  form="rect"
+                  intensity={isNight ? 1.5 : 1.4}
+                  color="#FFF5E6"
+                  position={[0, 1.2, 5.5]}
+                  rotation={[0, Math.PI, 0]}
+                  scale={[4, 2.5, 1]}
                 />
               </Environment>
 
-              <ambientLight intensity={0.5} />
-              <directionalLight position={[4, 6, 4]} intensity={1.7} color="#FFF8EC" />
-              <directionalLight position={[-4, 3, -3]} intensity={0.8} color="#E2ECF8" />
+              <ambientLight intensity={isNight ? 0.34 : 0.5} />
+              <directionalLight position={[3.8, 6.2, 4.2]} intensity={isNight ? 2.1 : 1.7} color="#FFF3DF" />
+              <directionalLight position={[-4.2, 3.2, -3.5]} intensity={isNight ? 1.15 : 0.8} color="#C8DDF5" />
 
               <group position={[0, -0.34, 0]}>
                 <mesh position={[0, -0.04, 0]}>
                   <cylinderGeometry args={[0.68, 0.72, 0.08, 48]} />
-                  <meshStandardMaterial color="#DFD6C7" metalness={0.05} roughness={0.5} />
+                  <meshStandardMaterial
+                    color={isNight ? '#24211E' : '#DFD6C7'}
+                    metalness={isNight ? 0.14 : 0.05}
+                    roughness={isNight ? 0.42 : 0.5}
+                  />
                 </mesh>
                 <mesh position={[0, 0.002, 0]} rotation={[Math.PI / 2, 0, 0]}>
                   <torusGeometry args={[0.67, 0.006, 10, 64]} />
-                  <meshStandardMaterial color="#B89660" metalness={0.9} roughness={0.22} />
+                  <meshStandardMaterial color="#C8A262" metalness={0.92} roughness={0.2} />
                 </mesh>
 
                 <SculptedProductModel
@@ -134,7 +171,14 @@ export const ProductStudioModal: React.FC = () => {
                   scale={1.32}
                 />
 
-                <ContactShadows position={[0, 0.005, 0]} opacity={0.42} scale={2.5} blur={2.4} far={1.5} color="#3B3127" />
+                <ContactShadows
+                  position={[0, 0.005, 0]}
+                  opacity={isNight ? 0.72 : 0.42}
+                  scale={2.5}
+                  blur={2.2}
+                  far={1.5}
+                  color={isNight ? '#000000' : '#3B3127'}
+                />
               </group>
 
               <OrbitControls
@@ -144,18 +188,28 @@ export const ProductStudioModal: React.FC = () => {
                 minPolarAngle={0.25}
                 maxPolarAngle={Math.PI / 2 - 0.05}
                 autoRotate={autoRotate}
-                autoRotateSpeed={1.4}
+                autoRotateSpeed={1.25}
               />
             </Suspense>
           </Canvas>
 
           <div className="absolute bottom-4 inset-x-4 z-10 flex items-center justify-between">
-            <span className="font-mono text-[10px] text-[#5C554C] bg-[#F7F4EE]/80 px-2.5 py-1 rounded-sm border border-black/10">
+            <span
+              className={`font-mono text-[10px] px-2.5 py-1 rounded-sm border ${
+                isNight
+                  ? 'text-[#CFC8BC] bg-[#141311]/85 border-white/15'
+                  : 'text-[#5C554C] bg-[#F7F4EE]/80 border-black/10'
+              }`}
+            >
               Drag to rotate · Scroll to zoom
             </span>
             <button
               onClick={() => setAutoRotate((v) => !v)}
-              className="px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider bg-[#F7F4EE]/80 border border-black/10 text-[#171614] inline-flex items-center gap-1.5 hover:bg-[#F7F4EE]"
+              className={`px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider border inline-flex items-center gap-1.5 transition-colors ${
+                isNight
+                  ? 'bg-[#141311]/85 border-white/15 text-[#F5F2EB] hover:bg-[#23211E]'
+                  : 'bg-[#F7F4EE]/80 border-black/10 text-[#171614] hover:bg-[#F7F4EE]'
+              }`}
             >
               <RotateCw className="w-3 h-3" />
               <span>{autoRotate ? 'Spinning' : 'Paused'}</span>

@@ -12,7 +12,7 @@ export const WelcomeOverlay: React.FC = () => {
   const { enterFlagship } = useStore();
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-between p-6 sm:p-12 bg-gradient-to-t from-[#161411]/80 via-[#161411]/25 to-[#161411]/35 animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex flex-col justify-between p-6 sm:p-12 bg-gradient-to-t from-[#0B0D12]/82 via-[#0B0D12]/18 to-[#0B0D12]/30 animate-fadeIn">
       {/* Top Minimal Wordmark Bar */}
       <div className="flex items-center justify-between text-[#F7F4EE]">
         <a

@@ -81,12 +81,12 @@ export const PostEffects: React.FC = () => {
   useEffect(() => {
     const { bloomPass, gradePass } = pipeline;
     if (lightingMood === 'night') {
-      bloomPass.strength = 0.42;
-      bloomPass.threshold = 0.92;
-      bloomPass.radius = 0.55;
-      gradePass.uniforms.uVignetteStrength.value = 0.24;
-      gradePass.uniforms.uContrast.value = 1.05;
-      gradePass.uniforms.uSaturation.value = 1.05;
+      bloomPass.strength = 0.34;
+      bloomPass.threshold = 0.94;
+      bloomPass.radius = 0.48;
+      gradePass.uniforms.uVignetteStrength.value = 0.22;
+      gradePass.uniforms.uContrast.value = 1.06;
+      gradePass.uniforms.uSaturation.value = 1.04;
     } else if (lightingMood === 'studio') {
       bloomPass.strength = 0.16;
       bloomPass.threshold = 1.08;
