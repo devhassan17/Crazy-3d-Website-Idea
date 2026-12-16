@@ -39,13 +39,13 @@ const DEFAULT_CART: CartItem[] = [
   {
     cartItemId: 'strata-x-runner__chalk-gold__EU 42',
     productId: 'strata-x-runner',
-    name: 'STRATA-X CARBON',
-    sku: 'AET-FW-01',
+    name: 'No. 01 Low Runner',
+    sku: 'FW-01',
     department: 'footwear',
     colorway: STORE_PRODUCTS[0].colorways[0],
     size: 'EU 42',
     quantity: 1,
-    unitPrice: 380
+    unitPrice: 340
   }
 ];
 
@@ -195,12 +195,12 @@ export const useStore = create<StoreState>((set, get) => ({
       clampedZ = (clampedZ / radial) * 11.6;
     }
 
-    // Keep outside the circular central olive-tree fragrance counter (center [0, -0.5], radius 3.1m)
+    // Keep outside the circular central olive-tree reflection pool (center [0, -0.5], radius 3.35m)
     const distCenter = Math.hypot(clampedX, clampedZ + 0.5);
-    if (distCenter < 3.15) {
+    if (distCenter < 3.35) {
       const ang = Math.atan2(clampedZ + 0.5, clampedX);
-      clampedX = Math.cos(ang) * 3.2;
-      clampedZ = -0.5 + Math.sin(ang) * 3.2;
+      clampedX = Math.cos(ang) * 3.4;
+      clampedZ = -0.5 + Math.sin(ang) * 3.4;
     }
 
     const dx = clampedX - playerState.camX;
@@ -372,17 +372,17 @@ export const useStore = create<StoreState>((set, get) => ({
 
   applyPromoCode: (code) => {
     const clean = code.trim().toUpperCase();
-    if (clean === 'AETHER10') {
+    if (clean === 'AETHER10' || clean === 'MMW10') {
       sounds.playAddToCart();
       set({ promoCode: clean, discountPercent: 10 });
-      return { success: true, message: 'Code AETHER10 applied — 10% off your order.' };
+      return { success: true, message: `Code ${clean} applied — 10% off your order.` };
     }
     if (clean === 'VIP20') {
       sounds.playAddToCart();
       set({ promoCode: clean, discountPercent: 20 });
       return { success: true, message: 'VIP20 applied — 20% Private Client Privilege.' };
     }
-    return { success: false, message: 'Invalid code. Try AETHER10 or VIP20.' };
+    return { success: false, message: 'Invalid code. Try MMW10 or VIP20.' };
   },
 
   placeOrder: ({ customerName, customerEmail, shippingAddress, shippingMethod }) => {

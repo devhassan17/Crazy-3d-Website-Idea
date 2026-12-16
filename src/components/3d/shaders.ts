@@ -318,7 +318,120 @@ export function createSheerCurtainMaterial(colorHex = '#F6F1E7'): THREE.ShaderMa
 }
 
 /**
- * 8. CUSTOM WEBGL2 POST-PROCESSING CINEMATIC GRADE SHADER
+ * 8. ZEN ARCHITECTURAL REFLECTION POOL — GLSL ANIMATED WATER & CAUSTICS SHADER
+ * Gentle sunlit micro-ripples, moving caustic light networks, and optical Fresnel sheen.
+ */
+export function createWaterCausticsMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uShallowColor: { value: new THREE.Color('#7C9699') },
+      uDeepColor: { value: new THREE.Color('#2B3F46') },
+      uCausticColor: { value: new THREE.Color('#FFF3D4') },
+      uIntensity: { value: 1.0 }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uShallowColor;
+      uniform vec3 uDeepColor;
+      uniform vec3 uCausticColor;
+      uniform float uIntensity;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+
+      float causticPattern(vec2 p, float t) {
+        vec2 i = p;
+        float c = 0.0;
+        for (int n = 0; n < 3; n++) {
+          float fn = float(n + 1);
+          i = p + vec2(
+            cos(t * 0.45 * fn - i.x * 1.4) + sin(t * 0.35 + i.y * 1.6),
+            sin(t * 0.4 * fn - i.y * 1.5) + cos(t * 0.38 + i.x * 1.3)
+          );
+          c += 1.0 / max(0.2, length(vec2(p.x / (sin(i.x + t * 0.4) + 1.8), p.y / (cos(i.y + t * 0.4) + 1.8))));
+        }
+        return clamp(pow(c * 0.16, 2.2), 0.0, 1.0);
+      }
+
+      void main() {
+        vec2 p = vWorldPos.xz * 1.45;
+        float r = length(vWorldPos.xz - vec2(0.0, -0.5));
+        float ripples = 0.5 + 0.5 * sin(r * 16.0 - uTime * 1.4 + sin(p.x * 2.5) * 0.7);
+        float caustics = causticPattern(p, uTime);
+
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+        float fresnel = pow(1.0 - max(0.0, viewDir.y), 2.4);
+
+        vec3 waterCol = mix(uDeepColor, uShallowColor, 0.45 + ripples * 0.25);
+        waterCol += uCausticColor * caustics * 0.55 * uIntensity;
+        waterCol = mix(waterCol, uCausticColor * 0.95, fresnel * 0.45);
+
+        gl_FragColor = vec4(waterCol, 0.78);
+      }
+    `
+  });
+}
+
+/**
+ * 9. DAPPLED SUNLIGHT & SWAYING OLIVE-LEAF SHADOW PROJECTION SHADER
+ * Soft warm golden sunlight pool projected onto the limestone floor under the skylight.
+ */
+export function createDappledSunMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uSunColor: { value: new THREE.Color('#FFE8B8') },
+      uStrength: { value: 0.22 }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uSunColor;
+      uniform float uStrength;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float dist = length(p);
+        float radial = smoothstep(1.0, 0.18, dist);
+
+        // Gently swaying dappled foliage light holes
+        float dapple =
+          sin(p.x * 11.0 + uTime * 0.45) * cos(p.y * 10.0 - uTime * 0.35) * 0.5 + 0.5;
+        float dapple2 =
+          sin((p.x + p.y) * 14.0 - uTime * 0.3) * 0.5 + 0.5;
+        float mask = smoothstep(0.28, 0.78, dapple * 0.65 + dapple2 * 0.35);
+
+        float alpha = radial * (0.35 + 0.65 * mask) * uStrength;
+        gl_FragColor = vec4(uSunColor, alpha);
+      }
+    `
+  });
+}
+
+/**
+ * 10. CUSTOM WEBGL2 POST-PROCESSING CINEMATIC GRADE SHADER
  * Applies subtle photographic vignette, micro-dithered grain (prevents dark banding),
  * and gentle filmic contrast polish on top of selective HDR bloom.
  */

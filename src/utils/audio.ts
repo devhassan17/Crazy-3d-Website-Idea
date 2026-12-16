@@ -214,27 +214,37 @@ class SoundSystem {
     });
   }
 
-  // Subtle footstep sound
+  // Realistic soft limestone gallery footstep (filtered organic micro-impulse)
   public playFootstep() {
     if (this.isMuted) return;
     this.init();
     if (!this.ctx) return;
 
-    const osc = this.ctx.createOscillator();
+    const now = this.ctx.currentTime;
+    const len = Math.floor(this.ctx.sampleRate * 0.055);
+    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.exp((-i / len) * 6.5);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(340 + Math.random() * 140, now);
+    filter.Q.setValueAtTime(1.4, now);
+
     const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.065, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(120, this.ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.04);
-
-    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-
-    osc.connect(gain);
+    src.connect(filter);
+    filter.connect(gain);
     gain.connect(this.ctx.destination);
-
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.04);
+    src.start(now);
   }
 
   // GTA V Sports Car Ignition / Rev Sound

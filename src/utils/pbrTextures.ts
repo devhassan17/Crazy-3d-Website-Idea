@@ -546,30 +546,106 @@ class PBRTextureEngine {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9A743E';
     ctx.font = '600 17px "JetBrains Mono", monospace';
-    ctx.fillText('INTERACTIVE 3D WEBGL SHOWROOM', 256, 94);
+    ctx.fillText('MANAGEMYWEB.CO • 3D FLAGSHIP', 256, 86);
 
     ctx.fillStyle = '#181614';
     ctx.font = '600 38px "Space Grotesk", sans-serif';
-    ctx.fillText('COMMISSION', 256, 185);
-    ctx.fillText('YOUR OWN', 256, 236);
-    ctx.fillText('3D STORE', 256, 287);
+    ctx.fillText('BUILD & MANAGE', 256, 178);
+    ctx.fillText('YOUR OWN', 256, 228);
+    ctx.fillText('3D STORE', 256, 278);
 
     ctx.fillStyle = '#B8925A';
-    ctx.fillRect(206, 332, 100, 2);
+    ctx.fillRect(206, 322, 100, 2);
 
     ctx.fillStyle = '#2A2520';
-    ctx.font = '600 24px "Space Grotesk", sans-serif';
-    ctx.fillText(studioName.toUpperCase(), 256, 396);
+    ctx.font = '600 26px "Space Grotesk", sans-serif';
+    ctx.fillText(studioName.toUpperCase(), 256, 384);
 
     ctx.fillStyle = '#6B5E50';
-    ctx.font = '400 17px Inter, sans-serif';
-    ctx.fillText(roleTitle.slice(0, 34), 256, 438);
+    ctx.font = '400 16px Inter, sans-serif';
+    ctx.fillText('managemyweb.co/pricing', 256, 428);
 
     ctx.fillStyle = '#181614';
-    ctx.fillRect(92, 502, 328, 62);
+    ctx.fillRect(86, 498, 340, 64);
     ctx.fillStyle = '#F5F0E7';
     ctx.font = '600 19px "Space Grotesk", sans-serif';
-    ctx.fillText('TAP TO CONTACT ME →', 256, 540);
+    ctx.fillText('VIEW PRICING & BUY →', 256, 537);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 8;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    this.flatCache.set(key, tex);
+    return tex;
+  }
+
+  /** Minimalist Framed Fine-Art Architectural Print (Museum Mat + Charcoal Abstraction) */
+  public getFramedArtTexture(variant: 'arch' | 'horizon'): THREE.CanvasTexture {
+    const key = `art_print_${variant}`;
+    if (this.flatCache.has(key)) return this.flatCache.get(key)!;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 680;
+    const ctx = canvas.getContext('2d')!;
+
+    // Archival cotton museum mat board
+    ctx.fillStyle = '#F3EFE8';
+    ctx.fillRect(0, 0, 512, 680);
+
+    // Subtle inner beveled window mat border
+    ctx.strokeStyle = 'rgba(40, 35, 30, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(54, 62, 404, 556);
+
+    // Warm paper art print ground
+    ctx.fillStyle = '#E6DFD3';
+    ctx.fillRect(56, 64, 400, 552);
+
+    if (variant === 'arch') {
+      // Minimalist charcoal architectural colonnade & shadow study
+      ctx.fillStyle = '#262320';
+      ctx.beginPath();
+      ctx.moveTo(126, 560);
+      ctx.lineTo(126, 260);
+      ctx.arc(256, 260, 130, Math.PI, 0, false);
+      ctx.lineTo(386, 560);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sunlit inner plaster cutout
+      ctx.fillStyle = '#DFD6C7';
+      ctx.beginPath();
+      ctx.moveTo(168, 560);
+      ctx.lineTo(168, 285);
+      ctx.arc(256, 285, 88, Math.PI, 0, false);
+      ctx.lineTo(344, 560);
+      ctx.closePath();
+      ctx.fill();
+
+      // Diagonal afternoon shadow across arch interior
+      ctx.fillStyle = 'rgba(38, 35, 32, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(168, 560);
+      ctx.lineTo(168, 320);
+      ctx.lineTo(344, 470);
+      ctx.lineTo(344, 560);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Minimalist stoneware & terracotta organic form study
+      ctx.fillStyle = '#C7BBA8';
+      ctx.fillRect(56, 360, 400, 256);
+
+      ctx.fillStyle = '#2B2825';
+      ctx.beginPath();
+      ctx.arc(256, 300, 108, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#8F6A4A';
+      ctx.beginPath();
+      ctx.arc(310, 395, 68, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 8;

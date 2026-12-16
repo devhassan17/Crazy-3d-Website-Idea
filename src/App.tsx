@@ -6,7 +6,7 @@ import { ModalContainer } from './components/ui/ModalContainer';
 
 export const App: React.FC = () => {
   return (
-    <main className="w-screen h-screen relative overflow-hidden bg-aether-obsidian select-none">
+    <main className="w-screen h-screen relative overflow-hidden bg-[#E7DEC9] select-none">
       {/* WebGL2 3D Architectural Flagship Showroom */}
       <WorldScene />
 

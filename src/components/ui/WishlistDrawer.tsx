@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Heart, Compass, Eye } from 'lucide-react';
+import { X, Heart } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { STORE_PRODUCTS } from '../../data/catalog';
 
@@ -9,35 +9,32 @@ export const WishlistDrawer: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex justify-end bg-[#171614]/45 backdrop-blur-sm animate-fadeIn"
       onClick={closeModal}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md glass-panel-strong h-full flex flex-col border-l border-white/15 shadow-2xl animate-slideLeft"
+        className="w-full max-w-md editorial-sheet text-[#171614] h-full flex flex-col border-l border-[#DED7CB] shadow-2xl animate-slideLeft"
       >
-        <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Heart className="w-4 h-4 text-aether-gold fill-aether-gold" />
-            <h2 className="font-display text-lg font-semibold uppercase tracking-[0.18em] text-white">
-              Saved Wishlist
-            </h2>
-            <span className="font-mono text-[11px] bg-white/10 text-gray-200 px-2 py-0.5 rounded-full">
-              {savedProducts.length}
-            </span>
+        <div className="p-6 border-b border-[#DED7CB] flex items-center justify-between">
+          <div>
+            <h2 className="font-serif text-2xl font-normal">Saved Pieces</h2>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#6B645B] mt-0.5">
+              {savedProducts.length} saved
+            </p>
           </div>
           <button
             onClick={closeModal}
-            className="p-2 rounded-full bg-white/5 hover:bg-white hover:text-black text-gray-300 transition-all"
+            className="p-2 rounded-sm hover:bg-black/5 text-[#6B645B] hover:text-[#171614]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3">
+        <div className="flex-1 overflow-y-auto p-6 space-y-3">
           {savedProducts.length === 0 ? (
-            <div className="py-20 text-center text-gray-400 font-sans text-sm">
-              Your wishlist is empty. Tap the heart icon on any piece to save it here.
+            <div className="py-20 text-center text-[#6B645B] text-sm">
+              No saved items yet.
             </div>
           ) : (
             savedProducts.map((prod) => {
@@ -46,27 +43,25 @@ export const WishlistDrawer: React.FC = () => {
               return (
                 <div
                   key={prod.id}
-                  className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-3"
+                  className="bg-white/75 border border-[#DED7CB] rounded-sm p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span
-                        className="w-9 h-9 rounded-xl border border-white/25 flex-shrink-0"
+                        className="w-8 h-8 rounded-sm border border-black/15 flex-shrink-0"
                         style={{ backgroundColor: cw.primary }}
                       />
                       <div>
-                        <h4 className="font-display text-sm font-semibold uppercase tracking-wider text-white">
-                          {prod.name}
-                        </h4>
-                        <p className="font-mono text-xs text-aether-gold-light">
-                          ${prod.price.toLocaleString()} • {cw.name}
+                        <h4 className="font-serif text-lg leading-tight text-[#171614]">{prod.name}</h4>
+                        <p className="font-mono text-[11px] text-[#6B645B]">
+                          ${prod.price.toLocaleString()} · {cw.name}
                         </p>
                       </div>
                     </div>
                     <button
                       onClick={() => toggleWishlist(prod.id)}
-                      className="text-aether-gold hover:text-gray-400 transition-colors"
-                      title="Remove from wishlist"
+                      className="text-[#171614] hover:opacity-60"
+                      title="Remove"
                     >
                       <Heart className="w-4 h-4 fill-current" />
                     </button>
@@ -75,17 +70,15 @@ export const WishlistDrawer: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => flyToProduct(prod, false)}
-                      className="bg-white/5 hover:bg-white/15 border border-white/10 text-gray-200 font-display text-[10px] uppercase tracking-wider py-2 rounded-xl flex items-center justify-center gap-1.5"
+                      className="border border-[#DED7CB] hover:border-[#171614] text-[#171614] text-[10px] uppercase tracking-wider py-2 rounded-sm"
                     >
-                      <Compass className="w-3 h-3 text-aether-gold" />
-                      <span>Locate in 3D</span>
+                      Go to Piece
                     </button>
                     <button
                       onClick={() => flyToProduct(prod, true)}
-                      className="bg-white hover:bg-aether-travertine text-aether-obsidian font-display text-[10px] font-semibold uppercase tracking-wider py-2 rounded-xl flex items-center justify-center gap-1.5"
+                      className="bg-[#171614] hover:bg-[#2C2A27] text-[#F7F4EE] text-[10px] uppercase tracking-wider py-2 rounded-sm"
                     >
-                      <Eye className="w-3 h-3" />
-                      <span>Inspect 360°</span>
+                      Inspect 3D
                     </button>
                   </div>
                 </div>
@@ -97,4 +90,3 @@ export const WishlistDrawer: React.FC = () => {
     </div>
   );
 };
-

@@ -13,6 +13,7 @@ import {
 import { useStore } from '../../store/useStore';
 import { playerState } from '../../utils/playerState';
 import { CREATOR_CONFIG } from '../../config/creator';
+import { RealLifeDetails } from './RealLifeDetails';
 
 const FLOOR_NORMAL_SCALE = new THREE.Vector2(0.14, 0.14);
 const PLASTER_NORMAL_SCALE = new THREE.Vector2(0.45, 0.45);
@@ -470,7 +471,7 @@ export const FlagshipPavilion: React.FC = () => {
 
   // Embossed Gallery Signs & Creator Plaque
   const signAtrium = useMemo(
-    () => pbrTextures.getGallerySignTexture('AETHER // ATELIER', 'HOROLOGY  •  OPTICS  •  VAULT'),
+    () => pbrTextures.getGallerySignTexture('MANAGEMYWEB.CO', 'HOROLOGY  •  OPTICS  •  3D FLAGSHIP'),
     []
   );
   const signFootwear = useMemo(
@@ -721,10 +722,10 @@ export const FlagshipPavilion: React.FC = () => {
         <meshStandardMaterial color={isNight ? '#6E675E' : '#E5DCCE'} roughness={0.7} />
       </mesh>
 
-      {/* Curved Recessed Warm Indirect Cove Lighting Ring along Cornice */}
+      {/* Subtle Warm Architectural Cove Grazing (Natural Daylight Feel — Zero Sci-Fi Neon) */}
       <mesh position={[0, 7.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[14.72, 0.032, 8, 64]} />
-        <meshStandardMaterial color="#FFF" emissive={coveTint} emissiveIntensity={coveGlow} toneMapped={false} />
+        <torusGeometry args={[14.72, 0.025, 8, 64]} />
+        <meshStandardMaterial color="#FFF" emissive={coveTint} emissiveIntensity={isNight ? 1.5 : 0.7} />
       </mesh>
 
       {/* 10 Classical Lathe-Turned Travertine Columns framing the Rotunda */}
@@ -807,11 +808,10 @@ export const FlagshipPavilion: React.FC = () => {
         })}
       </group>
 
-      {/* Soft Volumetric Oculus Sunbeam Cone & Floating Golden Dust Motes */}
+      {/* Soft Volumetric Oculus Sunbeam Cone (Clean Natural Air — Zero Floating Glitter Particles) */}
       <mesh position={[0.4, 4.9, -0.2]} rotation={[0.14, 0, -0.16]} material={beamMat}>
         <cylinderGeometry args={[4.4, 6.2, 9.6, 32, 1, true]} />
       </mesh>
-      <AtriumDustMotes visible={graphicsQuality !== 'performance'} />
 
       {/* ======================================================== */}
       {/* 4. EMBOSSED ARCHITECTURAL WING SIGNS (CURVED PLACEMENT)  */}
@@ -842,10 +842,10 @@ export const FlagshipPavilion: React.FC = () => {
             roughness={0.44}
           />
         </mesh>
-        {/* Warm Soft Toe-Kick Floor Glow Ring */}
+        {/* Subtle Recessed Architectural Under-Shadow Glow */}
         <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.0, 0.025, 10, 48]} />
-          <meshStandardMaterial color="#FFF" emissive="#F5C77A" emissiveIntensity={coveGlow} toneMapped={false} />
+          <torusGeometry args={[2.0, 0.018, 10, 48]} />
+          <meshStandardMaterial color="#FFF6E5" emissive="#F5CE87" emissiveIntensity={isNight ? 1.2 : 0.45} />
         </mesh>
         {/* Brushed Brass Counter Lip Trim */}
         <mesh position={[0, 0.945, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -877,7 +877,7 @@ export const FlagshipPavilion: React.FC = () => {
         onOpenBag={() => openModal('cart_drawer')}
       />
 
-      {/* Sculpted Curved Studio Showcase Easel ("Commission Your Own 3D Store") */}
+      {/* Sculpted Curved Studio Showcase Easel ("Managemyweb.co Pricing & 3D Stores") */}
       <group
         position={[3.6, 0, 9.2]}
         rotation={[0, -0.42, 0]}
@@ -907,6 +907,9 @@ export const FlagshipPavilion: React.FC = () => {
           </mesh>
         </group>
       </group>
+
+      {/* Real-Life Arched Niches, Water Reflection Pool, Garment Rail, Mirror, Planters & Animated Figures */}
+      <RealLifeDetails />
     </group>
   );
 };

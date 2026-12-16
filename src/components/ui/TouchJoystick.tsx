@@ -88,12 +88,12 @@ export const TouchJoystick: React.FC = () => {
           setDragging(true);
           updateStick(e.clientX, e.clientY);
         }}
-        className="w-24 h-24 rounded-full glass-panel border-aether-gold/40 flex items-center justify-center relative cursor-grab active:cursor-grabbing shadow-2xl"
+        className="w-24 h-24 rounded-full editorial-bar border border-black/15 flex items-center justify-center relative cursor-grab active:cursor-grabbing shadow-md"
         style={{ touchAction: 'none' }}
       >
-        <div className="w-7 h-7 rounded-full border border-white/15 pointer-events-none" />
+        <div className="w-7 h-7 rounded-full border border-black/15 pointer-events-none" />
         <div
-          className="absolute w-10 h-10 rounded-full bg-gradient-to-br from-aether-gold to-aether-bronze shadow-xl pointer-events-none"
+          className="absolute w-9 h-9 rounded-full bg-[#171614] shadow-md pointer-events-none"
           style={{
             transform: `translate(${knob.x}px, ${knob.y}px)`,
             transition: dragging ? 'none' : 'transform 0.16s ease-out'

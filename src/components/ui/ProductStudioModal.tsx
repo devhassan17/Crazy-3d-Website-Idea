@@ -2,26 +2,11 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import {
-  X,
-  Heart,
-  ShoppingBag,
-  Check,
-  RotateCw,
-  ShieldCheck,
-  Truck,
-  Sparkles,
-  Star
-} from 'lucide-react';
+import { X, Heart, ShoppingBag, Check, RotateCw, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../../store/useStore';
+import { CREATOR_CONFIG } from '../../config/creator';
 import { SculptedProductModel } from '../3d/models/ProductModels';
 
-/**
- * Interactive 360° WebGL Product Turntable Studio Modal:
- * Renders the live sculpted 3D product inside a dedicated studio-lit canvas
- * with OrbitControls, real-time colorway/material swapping, size selection,
- * specs, wishlist, and instant Add to Bag / Express Buy Now.
- */
 export const ProductStudioModal: React.FC = () => {
   const {
     selectedProduct,
@@ -29,7 +14,6 @@ export const ProductStudioModal: React.FC = () => {
     selectedColorways,
     setProductColorway,
     addToCart,
-    openModal,
     wishlistIds,
     toggleWishlist
   } = useStore();
@@ -52,10 +36,10 @@ export const ProductStudioModal: React.FC = () => {
   const activeSize = selectedProduct.sizes[selectedSizeIdx] || selectedProduct.sizes[0];
   const isWishlisted = wishlistIds.includes(selectedProduct.id);
 
-  const handleAdd = (goCheckout = false) => {
+  const handleAdd = (redirectBuy = false) => {
     addToCart(selectedProduct, activeColorway, activeSize, 1);
-    if (goCheckout) {
-      openModal('checkout');
+    if (redirectBuy) {
+      window.open(CREATOR_CONFIG.pricingUrl, '_blank', 'noopener,noreferrer');
       return;
     }
     setJustAdded(true);
@@ -64,46 +48,41 @@ export const ProductStudioModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/75 backdrop-blur-md animate-fadeIn overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-[#171614]/55 backdrop-blur-sm animate-fadeIn overflow-y-auto"
       onClick={closeModal}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl glass-panel-strong rounded-3xl shadow-[0_35px_120px_rgba(0,0,0,0.9)] border border-white/15 overflow-hidden my-auto grid grid-cols-1 lg:grid-cols-12"
+        className="relative w-full max-w-5xl editorial-sheet text-[#171614] rounded-sm shadow-2xl overflow-hidden my-auto grid grid-cols-1 lg:grid-cols-12"
       >
-        {/* Close Button */}
         <button
           onClick={closeModal}
-          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/60 hover:bg-white hover:text-black text-gray-300 border border-white/15 transition-all"
-          title="Close Studio (Esc)"
+          className="absolute top-4 right-4 z-20 p-2 rounded-sm hover:bg-black/5 text-[#6B645B] hover:text-[#171614] transition-colors"
+          title="Close (Esc)"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* ======================================================== */}
-        {/* LEFT: LIVE 360° INTERACTIVE WEBGL TURNTABLE STUDIO       */}
-        {/* ======================================================== */}
-        <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] bg-gradient-to-b from-[#EAE3D7] via-[#D8CFC2] to-[#BEB3A3] border-b lg:border-b-0 lg:border-r border-white/10">
-          {/* Top Studio Badges */}
+        {/* Left: Sunlit Studio 360° Turntable */}
+        <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] bg-gradient-to-b from-[#EDE7DD] via-[#E2DACD] to-[#D4CABA] border-b lg:border-b-0 lg:border-r border-[#DED7CB]">
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
             {selectedProduct.badge && (
-              <span className="bg-aether-gold text-aether-obsidian font-mono text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
+              <span className="bg-[#171614] text-[#F7F4EE] font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-sm">
                 {selectedProduct.badge}
               </span>
             )}
-            <span className="bg-black/60 border border-white/15 text-gray-200 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full">
-              360° LIVE WEBGL
+            <span className="bg-[#F7F4EE]/85 border border-black/10 text-[#6B645B] font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-sm">
+              360° Object View
             </span>
           </div>
 
-          {/* Dedicated Studio Canvas */}
           <Canvas
             dpr={[1, 2]}
             camera={{ position: [0.95, 0.72, 1.35], fov: 36 }}
             gl={{
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.15
+              toneMappingExposure: 1.08
             }}
             className="w-full h-full cursor-grab active:cursor-grabbing"
           >
@@ -111,7 +90,7 @@ export const ProductStudioModal: React.FC = () => {
               <Environment frames={1} resolution={256}>
                 <Lightformer
                   form="rect"
-                  intensity={3.5}
+                  intensity={3.2}
                   color="#FFFFFF"
                   position={[0, 5, 2]}
                   rotation={[Math.PI / 3, 0, 0]}
@@ -119,35 +98,34 @@ export const ProductStudioModal: React.FC = () => {
                 />
                 <Lightformer
                   form="rect"
-                  intensity={2.8}
-                  color="#F5D78E"
+                  intensity={2.4}
+                  color="#FFF2DC"
                   position={[-4, 2, 2]}
                   rotation={[0, Math.PI / 2, 0]}
                   scale={[5, 3, 1]}
                 />
                 <Lightformer
                   form="rect"
-                  intensity={2.2}
-                  color="#93C5FD"
+                  intensity={2.0}
+                  color="#E8F0FA"
                   position={[4, 2, -2]}
                   rotation={[0, -Math.PI / 2, 0]}
                   scale={[5, 3, 1]}
                 />
               </Environment>
 
-              <ambientLight intensity={0.45} />
-              <directionalLight position={[4, 6, 4]} intensity={1.9} color="#FFF8EC" />
-              <directionalLight position={[-4, 3, -3]} intensity={0.9} color="#BAE6FD" />
+              <ambientLight intensity={0.5} />
+              <directionalLight position={[4, 6, 4]} intensity={1.7} color="#FFF8EC" />
+              <directionalLight position={[-4, 3, -3]} intensity={0.8} color="#E2ECF8" />
 
-              {/* Warm Honed Stone Architectural Turntable */}
               <group position={[0, -0.34, 0]}>
                 <mesh position={[0, -0.04, 0]}>
                   <cylinderGeometry args={[0.68, 0.72, 0.08, 48]} />
-                  <meshStandardMaterial color="#DFD5C5" metalness={0.08} roughness={0.44} />
+                  <meshStandardMaterial color="#DFD6C7" metalness={0.05} roughness={0.5} />
                 </mesh>
                 <mesh position={[0, 0.002, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                  <torusGeometry args={[0.67, 0.008, 10, 64]} />
-                  <meshStandardMaterial color="#C8A262" metalness={0.95} roughness={0.14} />
+                  <torusGeometry args={[0.67, 0.006, 10, 64]} />
+                  <meshStandardMaterial color="#B89660" metalness={0.9} roughness={0.22} />
                 </mesh>
 
                 <SculptedProductModel
@@ -156,7 +134,7 @@ export const ProductStudioModal: React.FC = () => {
                   scale={1.32}
                 />
 
-                <ContactShadows position={[0, 0.005, 0]} opacity={0.45} scale={2.5} blur={2.4} far={1.5} color="#3B3127" />
+                <ContactShadows position={[0, 0.005, 0]} opacity={0.42} scale={2.5} blur={2.4} far={1.5} color="#3B3127" />
               </group>
 
               <OrbitControls
@@ -166,121 +144,103 @@ export const ProductStudioModal: React.FC = () => {
                 minPolarAngle={0.25}
                 maxPolarAngle={Math.PI / 2 - 0.05}
                 autoRotate={autoRotate}
-                autoRotateSpeed={1.8}
+                autoRotateSpeed={1.4}
               />
             </Suspense>
           </Canvas>
 
-          {/* Bottom Turntable Controls */}
           <div className="absolute bottom-4 inset-x-4 z-10 flex items-center justify-between">
-            <span className="font-mono text-[10px] text-gray-400 uppercase tracking-wider bg-black/55 px-3 py-1 rounded-full border border-white/10">
-              Drag to Spin • Scroll to Zoom
+            <span className="font-mono text-[10px] text-[#5C554C] bg-[#F7F4EE]/80 px-2.5 py-1 rounded-sm border border-black/10">
+              Drag to rotate · Scroll to zoom
             </span>
             <button
               onClick={() => setAutoRotate((v) => !v)}
-              className={`px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider border flex items-center gap-1.5 transition-all ${
-                autoRotate
-                  ? 'bg-aether-gold/20 border-aether-gold/50 text-aether-gold-light'
-                  : 'bg-black/55 border-white/15 text-gray-400'
-              }`}
+              className="px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider bg-[#F7F4EE]/80 border border-black/10 text-[#171614] inline-flex items-center gap-1.5 hover:bg-[#F7F4EE]"
             >
-              <RotateCw className={`w-3 h-3 ${autoRotate ? 'animate-spin' : ''}`} style={{ animationDuration: '5s' }} />
-              <span>{autoRotate ? 'Auto-Spin' : 'Paused'}</span>
+              <RotateCw className="w-3 h-3" />
+              <span>{autoRotate ? 'Spinning' : 'Paused'}</span>
             </button>
           </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* RIGHT: LUXURY E-COMMERCE DETAILS & CONFIGURATOR          */}
-        {/* ======================================================== */}
+        {/* Right: Clean Editorial Details */}
         <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[82vh] overflow-y-auto">
           <div className="space-y-5">
-            {/* SKU & Rating Row */}
             <div className="flex items-center justify-between pr-8">
-              <span className="font-mono text-[11px] text-aether-gold tracking-[0.2em] uppercase">
-                {selectedProduct.department} • {selectedProduct.sku}
+              <span className="font-mono text-[10px] text-[#6B645B] tracking-[0.18em] uppercase">
+                {selectedProduct.department} / {selectedProduct.sku}
               </span>
-              <div className="flex items-center gap-1 text-xs text-gray-300">
-                <Star className="w-3.5 h-3.5 fill-aether-gold text-aether-gold" />
-                <span className="font-semibold text-white">{selectedProduct.rating.toFixed(1)}</span>
-                <span className="text-gray-400">({selectedProduct.reviewCount})</span>
-              </div>
+              <span className="font-mono text-[10px] text-[#6B645B]">
+                {selectedProduct.stock} in stock
+              </span>
             </div>
 
-            {/* Product Title & Price */}
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-wider text-white uppercase">
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#171614] leading-tight">
                 {selectedProduct.name}
               </h2>
-              <p className="font-sans text-xs sm:text-sm text-gray-400 mt-1">
+              <p className="font-sans text-xs sm:text-sm text-[#6B645B] mt-1">
                 {selectedProduct.subtitle}
               </p>
 
               <div className="flex items-baseline gap-3 mt-3">
-                <span className="font-display text-3xl font-semibold text-white">
+                <span className="font-sans text-2xl font-medium text-[#171614]">
                   ${selectedProduct.price.toLocaleString()}
                 </span>
                 {selectedProduct.compareAtPrice && (
-                  <span className="font-mono text-sm text-gray-500 line-through">
+                  <span className="font-mono text-sm text-[#9B9286] line-through">
                     ${selectedProduct.compareAtPrice.toLocaleString()}
                   </span>
                 )}
-                <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                  In Stock ({selectedProduct.stock} Available)
-                </span>
               </div>
             </div>
 
-            {/* Live 3D Finish / Colorway Swatches */}
+            {/* Live Finish Swatches */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-gray-400">
-                  Live 3D Finish / Colorway
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#6B645B]">
+                  Finish
                 </span>
-                <span className="font-display text-xs text-aether-gold-light font-medium">
-                  {activeColorway.name}
-                </span>
+                <span className="font-sans text-xs text-[#171614]">{activeColorway.name}</span>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {selectedProduct.colorways.map((cw) => {
                   const selected = cw.id === activeColorway.id;
                   return (
                     <button
                       key={cw.id}
                       onClick={() => setProductColorway(selectedProduct.id, cw.id)}
-                      className={`group flex items-center gap-2 px-3 py-2 rounded-xl border transition-all ${
+                      className={`flex items-center gap-2 px-3 py-2 rounded-sm border text-xs transition-colors ${
                         selected
-                          ? 'bg-white/10 border-aether-gold text-white shadow-lg'
-                          : 'bg-white/[0.03] border-white/10 text-gray-400 hover:border-white/30'
+                          ? 'bg-[#171614] border-[#171614] text-[#F7F4EE]'
+                          : 'bg-white/60 border-[#DED7CB] text-[#171614] hover:border-[#171614]/40'
                       }`}
                     >
                       <span
-                        className="w-4 h-4 rounded-full border border-white/30 shadow-inner"
-                        style={{
-                          background: `linear-gradient(135deg, ${cw.primary} 55%, ${cw.accent} 55%)`
-                        }}
+                        className="w-3.5 h-3.5 rounded-full border border-black/20"
+                        style={{ backgroundColor: cw.primary }}
                       />
-                      <span className="font-sans text-xs">{cw.name.split('/')[0].trim()}</span>
+                      <span>{cw.name.split('/')[0].trim()}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Size / Edition Selector */}
+            {/* Size / Edition */}
             <div>
-              <span className="block font-mono text-[10px] uppercase tracking-widest text-gray-400 mb-2">
-                Select Size / Edition
+              <span className="block font-mono text-[10px] uppercase tracking-widest text-[#6B645B] mb-2">
+                Size / Option
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {selectedProduct.sizes.map((size, idx) => (
                   <button
                     key={size}
                     onClick={() => setSelectedSizeIdx(idx)}
-                    className={`px-3.5 py-2 rounded-xl font-mono text-xs border transition-all ${
+                    className={`px-3 py-1.5 rounded-sm font-mono text-[11px] border transition-colors ${
                       selectedSizeIdx === idx
-                        ? 'bg-white text-aether-obsidian border-white font-semibold'
-                        : 'bg-white/[0.03] border-white/15 text-gray-300 hover:border-white/40'
+                        ? 'bg-[#171614] text-[#F7F4EE] border-[#171614]'
+                        : 'bg-white/60 border-[#DED7CB] text-[#171614] hover:border-[#171614]/40'
                     }`}
                   >
                     {size}
@@ -289,50 +249,41 @@ export const ProductStudioModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Description & Architectural Specs */}
-            <p className="font-sans text-xs sm:text-sm text-gray-300 leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-[#4A453E] leading-relaxed">
               {selectedProduct.description}
             </p>
 
-            <div className="grid grid-cols-2 gap-2">
+            {/* Specification Table */}
+            <div className="border-t border-[#DED7CB] pt-3 grid grid-cols-2 gap-y-2.5 gap-x-4">
               {selectedProduct.specs.map((spec) => (
-                <div
-                  key={spec.label}
-                  className="bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2"
-                >
-                  <div className="font-mono text-[9px] uppercase tracking-widest text-gray-400">
+                <div key={spec.label}>
+                  <div className="font-mono text-[9px] uppercase tracking-widest text-[#8C8377]">
                     {spec.label}
                   </div>
-                  <div className="font-sans text-xs text-gray-100 font-medium mt-0.5 truncate">
-                    {spec.value}
-                  </div>
+                  <div className="font-sans text-xs text-[#171614] mt-0.5">{spec.value}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Action Buttons Footer */}
-          <div className="pt-6 mt-6 border-t border-white/10 space-y-3">
-            <div className="flex items-center gap-2.5">
+          {/* Actions */}
+          <div className="pt-6 mt-6 border-t border-[#DED7CB] space-y-2.5">
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => toggleWishlist(selectedProduct.id)}
-                className={`p-3.5 rounded-2xl border transition-all ${
+                className={`p-3.5 rounded-sm border transition-colors ${
                   isWishlisted
-                    ? 'bg-aether-gold/15 border-aether-gold text-aether-gold'
-                    : 'bg-white/5 border-white/15 text-gray-300 hover:text-white hover:border-white/30'
+                    ? 'bg-[#171614] border-[#171614] text-[#F7F4EE]'
+                    : 'bg-white/70 border-[#DED7CB] text-[#171614] hover:border-[#171614]'
                 }`}
-                title="Save to Wishlist"
+                title="Save to wishlist"
               >
-                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
+                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
               </button>
 
               <button
                 onClick={() => handleAdd(false)}
-                className={`flex-1 py-3.5 px-5 rounded-2xl font-display text-sm font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
-                  justAdded
-                    ? 'bg-emerald-500 text-black'
-                    : 'bg-white hover:bg-aether-travertine text-aether-obsidian'
-                }`}
+                className="flex-1 py-3.5 px-4 rounded-sm border border-[#171614] bg-white hover:bg-[#EFEAE0] text-[#171614] text-xs font-medium uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors"
               >
                 {justAdded ? (
                   <>
@@ -342,34 +293,26 @@ export const ProductStudioModal: React.FC = () => {
                 ) : (
                   <>
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Bag • ${selectedProduct.price.toLocaleString()}</span>
+                    <span>Add to Bag</span>
                   </>
                 )}
               </button>
 
               <button
                 onClick={() => handleAdd(true)}
-                className="hidden sm:flex bg-aether-gold hover:bg-aether-gold-light text-aether-obsidian py-3.5 px-5 rounded-2xl font-display text-sm font-semibold uppercase tracking-wider items-center gap-1.5 transition-all active:scale-[0.98]"
+                className="py-3.5 px-5 rounded-sm bg-[#171614] hover:bg-[#2C2A27] text-[#F7F4EE] text-xs font-medium uppercase tracking-[0.14em] flex items-center justify-center gap-1.5 transition-colors"
+                title="Proceed to managemyweb.co/pricing"
               >
-                <Sparkles className="w-4 h-4" />
                 <span>Buy Now</span>
+                <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
-
-            <div className="flex items-center justify-between text-[11px] font-sans text-gray-400 pt-1">
-              <span className="flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-aether-gold" />
-                Complimentary Express Courier over $500
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Authenticity Guaranteed
-              </span>
-            </div>
+            <p className="font-mono text-[10px] text-[#6B645B] text-center">
+              Purchasing redirects to managemyweb.co/pricing
+            </p>
           </div>
         </div>
       </div>
     </div>
   );
 };
-

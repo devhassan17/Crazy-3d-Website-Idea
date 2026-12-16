@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Package, CheckCircle2 } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 
 export const OrdersModal: React.FC = () => {
@@ -7,68 +7,51 @@ export const OrdersModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#171614]/50 backdrop-blur-sm animate-fadeIn"
       onClick={closeModal}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[82vh] glass-panel-strong rounded-3xl border border-white/15 shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-2xl max-h-[82vh] editorial-sheet text-[#171614] rounded-sm shadow-2xl flex flex-col overflow-hidden"
       >
-        <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Package className="w-5 h-5 text-aether-gold" />
-            <h2 className="font-display text-lg font-semibold uppercase tracking-[0.18em] text-white">
-              Order Archive ({orders.length})
-            </h2>
-          </div>
+        <div className="p-6 border-b border-[#DED7CB] flex items-center justify-between">
+          <h2 className="font-serif text-2xl font-normal">Order Archive ({orders.length})</h2>
           <button
             onClick={closeModal}
-            className="p-2 rounded-full bg-white/5 hover:bg-white hover:text-black text-gray-300 transition-all"
+            className="p-2 rounded-sm hover:bg-black/5 text-[#6B645B] hover:text-[#171614]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div className="p-6 overflow-y-auto space-y-4">
           {orders.length === 0 ? (
-            <div className="py-12 text-center text-gray-400 text-sm">
-              No completed orders yet.
-            </div>
+            <div className="py-12 text-center text-[#6B645B] text-sm">No orders yet.</div>
           ) : (
             orders.map((ord) => (
-              <div
-                key={ord.orderId}
-                className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <div key={ord.orderId} className="bg-white/80 border border-[#DED7CB] rounded-sm p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-[#EAE4D9] pb-2">
                   <div>
-                    <div className="font-mono text-xs text-aether-gold font-semibold">
-                      #{ord.orderId}
-                    </div>
-                    <div className="font-sans text-[11px] text-gray-400">{ord.createdAt}</div>
+                    <div className="font-mono text-xs font-medium text-[#171614]">#{ord.orderId}</div>
+                    <div className="text-[11px] text-[#6B645B]">{ord.createdAt}</div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Confirmed
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-sm">
+                    Recorded
                   </span>
                 </div>
-
-                <div className="space-y-1.5 text-xs">
+                <div className="space-y-1 text-xs">
                   {ord.items.map((item) => (
-                    <div key={item.cartItemId} className="flex justify-between text-gray-200">
+                    <div key={item.cartItemId} className="flex justify-between">
                       <span>
-                        {item.quantity}x {item.name} ({item.colorway.name}, {item.size})
+                        {item.quantity}x {item.name} ({item.size})
                       </span>
                       <span className="font-mono">${(item.unitPrice * item.quantity).toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
-                  <span className="text-gray-400">{ord.shippingMethod}</span>
-                  <span className="font-display text-sm font-semibold text-white">
-                    Total: <span className="text-aether-gold-light">${ord.total.toLocaleString()}</span>
-                  </span>
+                <div className="flex justify-between pt-2 border-t border-[#EAE4D9] text-xs font-medium">
+                  <span className="text-[#6B645B]">{ord.shippingMethod}</span>
+                  <span className="font-mono">${ord.total.toLocaleString()}</span>
                 </div>
               </div>
             ))
@@ -78,4 +61,3 @@ export const OrdersModal: React.FC = () => {
     </div>
   );
 };
-

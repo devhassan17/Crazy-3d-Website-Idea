@@ -6,15 +6,13 @@ import { STORE_PRODUCTS } from '../../data/catalog';
 import { StoreProduct } from '../../types';
 import { useStore } from '../../store/useStore';
 import { pbrTextures } from '../../utils/pbrTextures';
-import { createPlinthHaloMaterial, createVitrineGlassMaterial } from './shaders';
+import { createVitrineGlassMaterial } from './shaders';
 import { SculptedProductModel } from './models/ProductModels';
 
 /**
- * Shared Lathe-turned sculpted pedestal column & hand-blown glass bell dome geometries.
- * Zero square boxes!
+ * Shared Lathe-turned sculpted stone pedestal column & hand-blown glass bell dome geometries.
  */
 function buildDisplayGeometries() {
-  // Sculpted classical-modern stone pedestal with concave waist taper & beveled crown
   const pedPts = [
     new THREE.Vector2(0.0, 0.0),
     new THREE.Vector2(0.56, 0.0),
@@ -29,12 +27,10 @@ function buildDisplayGeometries() {
   ];
   const pedestalGeo = new THREE.LatheGeometry(pedPts, 44);
 
-  // Hand-blown hemispherical glass bell cloche / dome for Horology & Optics
   const domePts: THREE.Vector2[] = [
     new THREE.Vector2(0.47, 0.0),
     new THREE.Vector2(0.47, 0.46)
   ];
-  // Smooth hemispherical top arc
   const arcSteps = 16;
   for (let i = 1; i <= arcSteps; i++) {
     const a = (i / arcSteps) * (Math.PI / 2);
@@ -70,9 +66,6 @@ const ProductStation: React.FC<ProductStationProps> = ({
 
   const [hovered, setHovered] = useState(false);
   const modelWrapRef = useRef<THREE.Group>(null);
-  const haloMat = useMemo(() => createPlinthHaloMaterial('#C8A262'), []);
-
-  useEffect(() => () => haloMat.dispose(), [haloMat]);
 
   const colorway =
     product.colorways.find((c) => c.id === selectedColorwayId) || product.colorways[0];
@@ -80,29 +73,21 @@ const ProductStation: React.FC<ProductStationProps> = ({
   const isFocused = focusedProductId === product.id;
   const isActive = hovered || isFocused;
   const isIslandItem = product.department === 'fragrance';
+  const isFootwear = product.department === 'footwear';
   const [px, py, pz] = product.display.position;
 
+  // Natural grounded presentation — subtle gentle turn ONLY on active hover/focus (zero levitation!)
   useFrame(({ clock }, rawDelta) => {
-    const t = clock.getElapsedTime();
+    if (!modelWrapRef.current) return;
     const dt = Math.min(rawDelta, 0.05);
+    const t = clock.getElapsedTime();
 
-    haloMat.uniforms.uTime.value = t;
-    const targetActive = isActive ? 1.0 : 0.0;
-    haloMat.uniforms.uActive.value += (targetActive - haloMat.uniforms.uActive.value) * Math.min(1, dt * 8);
+    const targetRot = product.display.rotationY + (isActive ? Math.sin(t * 1.1) * 0.16 : 0);
+    modelWrapRef.current.rotation.y += (targetRot - modelWrapRef.current.rotation.y) * Math.min(1, dt * 6);
 
-    if (modelWrapRef.current) {
-      const baseRot = product.display.rotationY;
-      if (product.display.floatAnimation) {
-        modelWrapRef.current.position.y = Math.sin(t * 1.6 + pz) * 0.032;
-        modelWrapRef.current.rotation.y = baseRot + Math.sin(t * 0.55 + pz) * 0.22;
-      } else {
-        modelWrapRef.current.rotation.y = baseRot + (isActive ? Math.sin(t * 1.1) * 0.26 : 0);
-      }
-
-      const targetScale = isActive ? 1.06 : 1.0;
-      const cur = modelWrapRef.current.scale.x;
-      modelWrapRef.current.scale.setScalar(cur + (targetScale - cur) * Math.min(1, dt * 10));
-    }
+    const targetScale = isActive ? 1.035 : 1.0;
+    const cur = modelWrapRef.current.scale.x;
+    modelWrapRef.current.scale.setScalar(cur + (targetScale - cur) * Math.min(1, dt * 8));
   });
 
   const handleClick = (e: { stopPropagation: () => void }) => {
@@ -130,81 +115,85 @@ const ProductStation: React.FC<ProductStationProps> = ({
       {!isIslandItem && (
         <group>
           <mesh geometry={pedestalGeo} castShadow receiveShadow>
-            {product.department === 'footwear' ? (
+            {isFootwear ? (
               <meshStandardMaterial
                 map={travertine.map}
                 normalMap={travertine.normalMap}
                 roughnessMap={travertine.roughnessMap}
-                roughness={0.5}
+                roughness={0.54}
               />
             ) : (
               <meshStandardMaterial
                 map={darkMarble.map}
                 normalMap={darkMarble.normalMap}
                 roughnessMap={darkMarble.roughnessMap}
-                roughness={0.34}
-                metalness={0.2}
+                roughness={0.36}
+                metalness={0.18}
               />
             )}
           </mesh>
 
-          {/* Satin Brushed-Brass Inlay Ring Collar near Pedestal Crown */}
+          {/* Subtle Recessed Brass Rim on Pedestal Crown */}
           <mesh position={[0, 1.06, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.59, 0.012, 12, 48]} />
-            <meshStandardMaterial color="#C8A262" metalness={0.95} roughness={0.16} />
+            <torusGeometry args={[0.59, 0.01, 12, 48]} />
+            <meshStandardMaterial color="#B89660" metalness={0.92} roughness={0.22} />
           </mesh>
+
+          {/* Physical Real-Life Brass & Stone Display Riser for Footwear (Grounded, NOT Floating!) */}
+          {isFootwear && (
+            <group position={[0, 1.09, 0]} rotation={[0, product.display.rotationY, 0]}>
+              <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.38, 0.4, 0.08, 36]} />
+                <meshStandardMaterial color="#F2ECE2" roughness={0.5} />
+              </mesh>
+              <mesh position={[0, 0.082, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.375, 0.006, 8, 36]} />
+                <meshStandardMaterial color="#B89660" metalness={0.9} roughness={0.22} />
+              </mesh>
+            </group>
+          )}
         </group>
       )}
 
-      {/* Subtle GLSL Active Ring Halo on Pedestal / Island Top */}
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, isIslandItem ? 0.966 : 1.096, 0]}
-        material={haloMat}
-      >
-        <planeGeometry args={[1.0, 1.0]} />
-      </mesh>
-
-      {/* Organic Multi-Part Sculpted 3D Product */}
+      {/* Grounded Sculpted 3D Product */}
       <group position={[0, py, 0]}>
         <group ref={modelWrapRef} rotation={[0, product.display.rotationY, 0]}>
           <SculptedProductModel
             modelType={product.modelType}
             colorway={colorway}
-            scale={product.department === 'footwear' ? 1.18 : 1.1}
+            scale={isFootwear ? 1.15 : 1.08}
           />
         </group>
       </group>
 
-      {/* Hand-Blown Curved Glass Bell Cloche / Dome (Horology & Optics) */}
+      {/* Hand-Blown Curved Glass Bell Cloche / Dome (Watches & Eyewear) */}
       {product.display.hasVitrine && (
         <group position={[0, 1.09, 0]}>
           <mesh geometry={bellDomeGeo} material={vitrineMaterial} />
-          {/* Thin Brushed-Brass Base Gasket Ring */}
           <mesh position={[0, 0.012, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.47, 0.012, 10, 44]} />
-            <meshStandardMaterial color="#C8A262" metalness={0.95} roughness={0.16} />
+            <torusGeometry args={[0.47, 0.011, 10, 44]} />
+            <meshStandardMaterial color="#B89660" metalness={0.92} roughness={0.2} />
           </mesh>
         </group>
       )}
 
-      {/* Clean Floating Luxury Label on Hover or Focus */}
+      {/* Minimalist Museum Gallery Card on Hover/Focus (Zero Glow, Zero Ping Dots) */}
       {isActive && activeModal === null && (
-        <Html position={[0, py + 0.94, 0]} center distanceFactor={9} zIndexRange={[25, 0]}>
+        <Html position={[0, py + 0.9, 0]} center distanceFactor={9} zIndexRange={[25, 0]}>
           <div
             onClick={handleClick}
-            className="cursor-pointer glass-panel-strong px-4 py-2 rounded-full shadow-2xl border border-aether-gold/60 flex items-center gap-3 whitespace-nowrap animate-fadeIn pointer-events-auto"
+            className="cursor-pointer bg-[#F7F4EE]/95 backdrop-blur-md px-3.5 py-2 rounded-sm shadow-lg border border-black/15 flex items-center gap-3 whitespace-nowrap animate-fadeIn pointer-events-auto"
           >
             <span
-              className="w-2.5 h-2.5 rounded-full border border-white/40 flex-shrink-0"
+              className="w-2.5 h-2.5 rounded-full border border-black/20 flex-shrink-0"
               style={{ backgroundColor: colorway.primary }}
             />
             <div className="flex flex-col">
-              <span className="font-display text-[11px] font-semibold tracking-[0.14em] text-white uppercase">
+              <span className="font-sans text-xs font-medium text-[#151412] leading-tight">
                 {product.name}
               </span>
-              <span className="font-mono text-[10px] text-aether-gold-light">
-                ${product.price.toLocaleString()} • Inspect 360°
+              <span className="font-mono text-[10px] text-[#6B645B] mt-0.5">
+                ${product.price.toLocaleString()} — View piece
               </span>
             </div>
           </div>

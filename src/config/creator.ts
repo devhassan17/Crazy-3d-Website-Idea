@@ -1,39 +1,37 @@
 // ============================================================================
-// CREATOR & STUDIO CONTACT CONFIGURATION
-// Update your personal or agency details here to customize all "Contact Me"
-// & "Commission a 3D Store" touchpoints across the 3D showroom and UI.
+// MANAGEMYWEB.CO — BRAND, PRICING & CONTACT CONFIGURATION
 // ============================================================================
 
 export const CREATOR_CONFIG = {
-  brandName: 'AETHER',
-  storeTitle: 'AETHER // FLAGSHIP',
-  creatorName: 'Ali Hassan',
-  studioName: 'Ali Hassan Studio',
-  roleTitle: 'Creative WebGL & 3D E-Commerce Engineer',
-  tagline: 'Bespoke Interactive 3D Flagship Stores, WebGL Product Configurators & High-Converting Commerce Experiences.',
-  email: 'hello@alihassan.studio',
-  whatsapp: '+1 (555) 019-2834',
-  location: 'Available Worldwide • Remote & Agency Partnerships',
-  websiteUrl: 'https://github.com',
-  linkedinUrl: 'https://linkedin.com',
-  responseTime: 'Replies within 24 hours',
+  brandName: 'Managemyweb.co',
+  shortBrand: 'MMW',
+  storeTitle: 'Managemyweb.co — Interactive 3D Storefront',
+  creatorName: 'Managemyweb.co',
+  studioName: 'Managemyweb.co',
+  roleTitle: 'Web Management, Speed & Custom Storefronts',
+  tagline:
+    'We handle day-to-day website updates, speed optimization, hosting, tracking, and custom storefronts like this one — without agency retainers or bloated timelines.',
+  email: 'hello@managemyweb.co',
+  websiteUrl: 'https://www.managemyweb.co/',
+  pricingUrl: 'https://www.managemyweb.co/pricing',
+  location: 'Remote team • Working with brands worldwide',
+  responseTime: 'Usually replies the same day',
   capabilities: [
     {
-      title: 'Shopify & Headless Commerce Ready',
-      desc: 'Plug directly into Shopify Storefront API, Stripe, WooCommerce, or Medusa with real-time inventory & checkout.'
+      title: 'Custom 3D & Interactive Storefronts',
+      desc: 'WebGL showrooms and product viewers wired directly to your checkout, Shopify, or Stripe.'
     },
     {
-      title: 'Custom WebGL2 & GLSL Graphics',
-      desc: 'Real-time reflections, bespoke PBR shaders, HDR bloom, and 60 FPS optimization across desktop and mobile.'
+      title: 'Ongoing Site Updates & Maintenance',
+      desc: 'Page edits, bug fixes, new landing pages, and layout changes handled whenever you need them.'
     },
     {
-      title: 'Interactive 3D Product Configurators',
-      desc: 'Live material, finish, and colorway switching directly inside 360° WebGL turntables to boost conversion rates.'
+      title: 'Hosting, Domains & Speed Work',
+      desc: 'Clean DNS setup, business email configuration, and real Core Web Vitals optimization.'
     },
     {
-      title: 'End-to-End Turnkey Delivery',
-      desc: 'Spatial architecture, 3D modeling, sound design, luxury UI/UX, and SEO/analytics deployment in 2–4 weeks.'
+      title: 'Analytics & Conversion Tracking',
+      desc: 'GA4, ad pixels, and event tracking configured cleanly so your numbers actually match.'
     }
   ]
 };
-

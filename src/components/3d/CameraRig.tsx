@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
 import { playerState } from '../../utils/playerState';
+import { sounds } from '../../utils/audio';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const moveVec = new THREE.Vector3();
@@ -31,6 +32,7 @@ export const CameraRig: React.FC = () => {
   const keysRef = useRef<Record<string, boolean>>({});
   const dragPointerId = useRef<number | null>(null);
   const lastPointer = useRef({ x: 0, y: 0 });
+  const stepAccum = useRef(0);
   const guidedOffsetYaw = useRef(0);
   const guidedOffsetPitch = useRef(0);
 
@@ -186,12 +188,19 @@ export const CameraRig: React.FC = () => {
           nz = (nz / rad) * 11.8;
         }
 
-        // Smooth circular collision around central olive-tree fragrance counter ([0, -0.5], r = 3.1m)
+        // Smooth circular collision around central olive-tree reflection pool ([0, -0.5], r = 3.35m)
         const distCenter = Math.hypot(nx, nz + 0.5);
-        if (distCenter < 3.1) {
+        if (distCenter < 3.35) {
           const ang = Math.atan2(nz + 0.5, nx);
-          nx = Math.cos(ang) * 3.12;
-          nz = -0.5 + Math.sin(ang) * 3.12;
+          nx = Math.cos(ang) * 3.38;
+          nz = -0.5 + Math.sin(ang) * 3.38;
+        }
+
+        // Authentic soft limestone gallery footsteps synced to walking stride
+        stepAccum.current += Math.hypot(nx - playerState.camX, nz - playerState.camZ);
+        if (stepAccum.current > (isSprint ? 2.1 : 1.55)) {
+          sounds.playFootstep();
+          stepAccum.current = 0;
         }
 
         playerState.camX = nx;
