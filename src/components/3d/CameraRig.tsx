@@ -10,6 +10,12 @@ const euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
 const damp = (lambda: number, dt: number) => 1 - Math.exp(-lambda * dt);
 
+const angleDiff = (a: number, b: number) => {
+  let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+};
+
 /**
  * Dual-Mode Cinematic E-Commerce Camera Rig:
  * 1. Guided Boutique Mode (Default): Smooth spring-damped glides between departments,
@@ -146,13 +152,13 @@ export const CameraRig: React.FC = () => {
     if (navigationMode === 'freewalk' && activeModal === null) {
       const keys = keysRef.current;
       const isSprint = !!keys['shift'];
-      const speed = isSprint ? 8.2 : 5.0;
+      const speed = isSprint ? 8.2 : 5.2;
 
       if (keys['arrowleft'] || keys['q']) playerState.targetYaw += 1.9 * dt;
       if (keys['arrowright'] || keys['e']) playerState.targetYaw -= 1.9 * dt;
 
-      playerState.yaw += (playerState.targetYaw - playerState.yaw) * damp(16, dt);
-      playerState.pitch += (playerState.targetPitch - playerState.pitch) * damp(16, dt);
+      playerState.yaw += angleDiff(playerState.yaw, playerState.targetYaw) * damp(14, dt);
+      playerState.pitch += (playerState.targetPitch - playerState.pitch) * damp(14, dt);
 
       let mx = 0;
       let mz = 0;
@@ -192,15 +198,27 @@ export const CameraRig: React.FC = () => {
         playerState.camZ = nz;
         playerState.targetCamX = nx;
         playerState.targetCamZ = nz;
+      } else {
+        // Also allow smooth click-to-glide & department fast-travel while in Walk mode!
+        const glideDist = Math.hypot(
+          playerState.targetCamX - playerState.camX,
+          playerState.targetCamZ - playerState.camZ
+        );
+        if (glideDist > 0.02) {
+          const glideSmooth = damp(5.2, dt);
+          playerState.camX += (playerState.targetCamX - playerState.camX) * glideSmooth;
+          playerState.camZ += (playerState.targetCamZ - playerState.camZ) * glideSmooth;
+        }
       }
 
-      playerState.camY += (1.85 - playerState.camY) * damp(10, dt);
+      const walkBob = len > 0.05 ? Math.sin(t * (isSprint ? 13 : 9)) * 0.025 : 0;
+      playerState.camY += (1.85 + walkBob - playerState.camY) * damp(12, dt);
       camera.position.set(playerState.camX, playerState.camY, playerState.camZ);
 
       euler.set(playerState.pitch, playerState.yaw, 0);
       camera.quaternion.setFromEuler(euler);
 
-      // Keep look target synchronized if user switches back to Guided Mode
+      // Keep look target synchronized if user switches to Guided Mode
       const fwd = new THREE.Vector3(0, 0, -5).applyQuaternion(camera.quaternion);
       playerState.lookX = playerState.camX + fwd.x;
       playerState.lookY = playerState.camY + fwd.y;

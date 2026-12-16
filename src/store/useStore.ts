@@ -125,7 +125,7 @@ for (const p of STORE_PRODUCTS) {
 
 export const useStore = create<StoreState>((set, get) => ({
   activeDepartment: 'atrium',
-  navigationMode: 'guided',
+  navigationMode: 'freewalk',
   focusedProductId: null,
   hoveredProductId: null,
   hasEnteredFlagship: false,
