@@ -213,11 +213,10 @@ export const CheckoutModal: React.FC = () => {
                         type="button"
                         key={id}
                         onClick={() => setPaymentMethod(id)}
-                        className={`py-2.5 px-3 rounded-sm border text-xs uppercase tracking-wider transition-colors ${
-                          paymentMethod === id
+                        className={`py-2.5 px-3 rounded-sm border text-xs uppercase tracking-wider transition-colors ${paymentMethod === id
                             ? 'bg-[#171614] text-[#F7F4EE] border-[#171614]'
                             : 'bg-white border-[#DED7CB] text-[#171614]'
-                        }`}
+                          }`}
                       >
                         {label}
                       </button>
