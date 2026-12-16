@@ -7,43 +7,44 @@ export default {
   theme: {
     extend: {
       colors: {
-        moyee: {
-          // Remapped from hot-pink to realistic architectural Roasted Copper & Warm Amber
-          pink: '#C86D2D',
-          'pink-hover': '#A8571E',
-          'pink-dark': '#783B12',
-          'pink-light': '#FEF3C7',
-          'pink-subtle': '#FDE68A',
-          yellow: '#EAB308',
-          'yellow-hover': '#CA8A04',
-          cream: '#EEECE1',
-          charcoal: '#16181D',
-          dark: '#0D0F13',
-          black: '#090A0D',
-          green: '#15803D',
-          'green-light': '#DCFCE7'
+        aether: {
+          obsidian: '#090A0D',
+          surface: '#111318',
+          elevated: '#181B22',
+          travertine: '#EAE3D5',
+          sand: '#D4C5AE',
+          gold: '#D4AF37',
+          'gold-light': '#F3D98B',
+          bronze: '#B87D4B',
+          platinum: '#E5E7EB',
+          muted: '#9CA3AF'
         }
       },
       fontFamily: {
-        oswald: ['Oswald', 'sans-serif'],
-        condensed: ['"Roboto Condensed"', 'sans-serif'],
-        sans: ['"Roboto Condensed"', 'system-ui', 'sans-serif']
+        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace']
       },
       keyframes: {
-        pulseGlow: {
-          '0%, 100%': { opacity: '0.85', filter: 'drop-shadow(0 0 15px rgba(217,119,6,0.6))' },
-          '50%': { opacity: '1', filter: 'drop-shadow(0 0 28px rgba(234,179,8,0.9))' }
+        fadeIn: {
+          from: { opacity: '0', transform: 'translateY(6px)' },
+          to: { opacity: '1', transform: 'translateY(0)' }
         },
-        floatSlow: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-6px)' }
+        slideLeft: {
+          from: { transform: 'translateX(100%)' },
+          to: { transform: 'translateX(0)' }
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' }
         }
       },
       animation: {
-        'pulse-glow': 'pulseGlow 2.5s infinite ease-in-out',
-        'float-slow': 'floatSlow 3s infinite ease-in-out'
+        fadeIn: 'fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        slideLeft: 'slideLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        shimmer: 'shimmer 3s linear infinite'
       }
     },
   },
   plugins: [],
-}
+};

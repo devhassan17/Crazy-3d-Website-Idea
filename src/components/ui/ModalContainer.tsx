@@ -1,49 +1,34 @@
 import React from 'react';
 import { useStore } from '../../store/useStore';
-import { WelcomeModal } from './WelcomeModal';
-import { ProductDetailModal } from './ProductDetailModal';
+import { WelcomeOverlay } from './WelcomeOverlay';
+import { ProductStudioModal } from './ProductStudioModal';
+import { CatalogSearchModal } from './CatalogSearchModal';
 import { CartDrawer } from './CartDrawer';
+import { WishlistDrawer } from './WishlistDrawer';
 import { CheckoutModal } from './CheckoutModal';
-import { StoreMapModal } from './StoreMapModal';
-import { SubscriptionClubModal } from './SubscriptionClubModal';
-import { CustomerSupportModal } from './CustomerSupportModal';
-import { FairChainGalleryModal } from './FairChainGalleryModal';
-import { CoffeeQuizModal } from './CoffeeQuizModal';
-import { TastingBarModal } from './TastingBarModal';
-import { DeliveryTrackingModal } from './DeliveryTrackingModal';
-import { HowToPlayModal } from './HowToPlayModal';
-import { BeanFoundModal } from './BeanFoundModal';
+import { OrdersModal } from './OrdersModal';
+import { CommissionModal } from './CommissionModal';
 
 export const ModalContainer: React.FC = () => {
-  const { activeModal } = useStore();
+  const activeModal = useStore((s) => s.activeModal);
 
   switch (activeModal) {
     case 'welcome':
-      return <WelcomeModal />;
-    case 'product_detail':
-      return <ProductDetailModal />;
+      return <WelcomeOverlay />;
+    case 'product_studio':
+      return <ProductStudioModal />;
+    case 'catalog_search':
+      return <CatalogSearchModal />;
     case 'cart_drawer':
       return <CartDrawer />;
+    case 'wishlist_drawer':
+      return <WishlistDrawer />;
     case 'checkout':
       return <CheckoutModal />;
-    case 'store_map':
-      return <StoreMapModal />;
-    case 'subscription_lounge':
-      return <SubscriptionClubModal />;
-    case 'customer_support':
-      return <CustomerSupportModal />;
-    case 'fairchain_gallery':
-      return <FairChainGalleryModal />;
-    case 'coffee_quiz':
-      return <CoffeeQuizModal />;
-    case 'tasting_bar':
-      return <TastingBarModal />;
-    case 'delivery_tracking':
-      return <DeliveryTrackingModal />;
-    case 'how_to_play':
-      return <HowToPlayModal />;
-    case 'bean_found':
-      return <BeanFoundModal />;
+    case 'orders':
+      return <OrdersModal />;
+    case 'commission':
+      return <CommissionModal />;
     default:
       return null;
   }

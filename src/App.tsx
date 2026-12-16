@@ -1,22 +1,22 @@
 import React from 'react';
 import { WorldScene } from './components/3d/WorldScene';
-import { HUD } from './components/ui/HUD';
-import { MobileControls } from './components/ui/MobileControls';
+import { LuxuryHUD } from './components/ui/LuxuryHUD';
+import { TouchJoystick } from './components/ui/TouchJoystick';
 import { ModalContainer } from './components/ui/ModalContainer';
 
 export const App: React.FC = () => {
   return (
-    <main className="w-screen h-screen relative overflow-hidden bg-moyee-charcoal select-none">
-      {/* 3D Simulation Canvas */}
+    <main className="w-screen h-screen relative overflow-hidden bg-aether-obsidian select-none">
+      {/* WebGL2 3D Architectural Flagship Showroom */}
       <WorldScene />
 
-      {/* 2D Interactive HUD Overlay */}
-      <HUD />
+      {/* Minimalist Luxury E-Commerce HUD */}
+      <LuxuryHUD />
 
-      {/* Touch Joystick & Quick-Pick Store Experience */}
-      <MobileControls />
+      {/* Optional Free-Walk Analog Joystick */}
+      <TouchJoystick />
 
-      {/* Popups & Modals */}
+      {/* 360° Product Studio, Search, Cart, Checkout & Commission Modals */}
       <ModalContainer />
     </main>
   );

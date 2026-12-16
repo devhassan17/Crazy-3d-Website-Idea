@@ -1,206 +1,232 @@
 import React, { useState } from 'react';
-import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, Sparkles } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ArrowRight, Tag, ShieldCheck, Truck } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 
 export const CartDrawer: React.FC = () => {
   const {
     cartItems,
     removeFromCart,
-    updateQuantity,
+    updateCartQuantity,
     closeModal,
     openModal,
     getCartTotals,
-    discountCode,
-    discountPercentage,
-    applyDiscountCode
+    promoCode,
+    discountPercent,
+    applyPromoCode
   } = useStore();
 
   const [couponInput, setCouponInput] = useState('');
-  const [couponMessage, setCouponMessage] = useState<{ success: boolean; text: string } | null>(
-    null
-  );
+  const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const totals = getCartTotals();
+  const progressPct = Math.min(100, Math.round((totals.subtotal / 500) * 100));
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!couponInput) return;
-    const res = applyDiscountCode(couponInput);
-    setCouponMessage({ success: res.success, text: res.message });
+    if (!couponInput.trim()) return;
+    const res = applyPromoCode(couponInput);
+    setCouponMsg({ ok: res.success, text: res.message });
+    if (res.success) setCouponInput('');
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-fadeIn select-none">
-      <div className="w-full max-w-md bg-moyee-charcoal h-full flex flex-col justify-between shadow-2xl border-l-2 border-moyee-pink/60 animate-slideLeft text-white p-5 sm:p-6 overflow-y-auto">
-        {/* Header */}
-        <div>
-          <div className="flex items-center justify-between border-b border-gray-700/80 pb-4">
-            <div className="flex items-center space-x-2">
-              <span className="font-oswald text-xl font-bold uppercase tracking-wider text-white">
-                SHOPPING BASKET
-              </span>
-              <span className="bg-moyee-pink text-white font-oswald text-xs font-bold px-2 py-0.5 rounded-full">
-                {totals.itemCount} items
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm animate-fadeIn"
+      onClick={closeModal}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md glass-panel-strong h-full flex flex-col justify-between border-l border-white/15 shadow-2xl animate-slideLeft"
+      >
+        {/* Top Header */}
+        <div className="p-5 sm:p-6 border-b border-white/10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <h2 className="font-display text-lg font-semibold uppercase tracking-[0.18em] text-white">
+                Shopping Bag
+              </h2>
+              <span className="font-mono text-[11px] bg-aether-gold/20 text-aether-gold-light border border-aether-gold/40 px-2 py-0.5 rounded-full">
+                {totals.itemCount}
               </span>
             </div>
             <button
               onClick={closeModal}
-              className="p-1.5 rounded-full bg-gray-800 hover:bg-moyee-pink text-gray-300 hover:text-white transition-all"
+              className="p-2 rounded-full bg-white/5 hover:bg-white hover:text-black text-gray-300 transition-all"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Items List */}
-          <div className="divide-y divide-gray-800 my-4 max-h-[44vh] overflow-y-auto pr-1">
-            {cartItems.length === 0 ? (
-              <div className="text-center py-12">
-                <span className="text-4xl block mb-2">☕</span>
-                <p className="font-oswald text-base text-gray-300 uppercase">
-                  Your basket is empty
-                </p>
-                <p className="font-condensed text-xs text-gray-500 mt-1">
-                  Walk to any shelf and inspect a roast to add it!
-                </p>
-              </div>
-            ) : (
-              cartItems.map((item) => (
-                <div key={item.cartItemId} className="py-3.5 flex items-center gap-3">
-                  {/* Color Thumbnail swatch */}
-                  <div
-                    className="w-12 h-14 rounded-lg flex items-center justify-center font-oswald font-black text-xs text-white shadow"
-                    style={{ backgroundColor: item.product.colorHex }}
-                  >
-                    ☕
-                  </div>
-
-                  {/* Details */}
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-oswald text-sm font-bold uppercase truncate text-white">
-                      {item.product.name}
-                    </h4>
-                    <div className="text-[11px] text-gray-400 font-condensed">
-                      {item.selectedWeight} {item.selectedGrind ? `• ${item.selectedGrind}` : ''}
-                    </div>
-                    {item.isSubscription && (
-                      <span className="inline-block bg-moyee-yellow text-moyee-charcoal text-[9px] font-oswald font-bold px-1.5 py-0.2 rounded mt-0.5">
-                        SUB: {item.subscriptionFrequency}
-                      </span>
-                    )}
-                    <div className="font-oswald text-xs font-bold text-moyee-yellow mt-1">
-                      €{item.unitPrice.toFixed(2)} each
-                    </div>
-                  </div>
-
-                  {/* Quantity Stepper */}
-                  <div className="flex items-center space-x-1.5 bg-moyee-dark border border-gray-700 rounded-lg p-1">
-                    <button
-                      onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
-                      className="p-1 hover:bg-gray-700 rounded text-gray-300 hover:text-white"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="font-oswald text-xs font-bold text-white w-4 text-center">
-                      {item.quantity}
-                    </span>
-                    <button
-                      onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
-                      className="p-1 hover:bg-gray-700 rounded text-gray-300 hover:text-white"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
-
-                  {/* Delete */}
-                  <button
-                    onClick={() => removeFromCart(item.cartItemId)}
-                    className="p-1.5 text-gray-400 hover:text-red-400 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))
-            )}
+          {/* Dynamic Free Express Courier Bar */}
+          <div className="mt-4 bg-white/[0.04] border border-white/10 rounded-xl p-3">
+            <div className="flex items-center justify-between text-[11px] font-sans text-gray-300">
+              <span className="flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-aether-gold" />
+                {totals.freeShippingRemaining === 0 && totals.itemCount > 0 ? (
+                  <span className="text-emerald-400 font-medium">Complimentary Express Courier Unlocked</span>
+                ) : (
+                  <span>
+                    Add <strong className="text-white">${totals.freeShippingRemaining.toLocaleString()}</strong> for Free Express Courier
+                  </span>
+                )}
+              </span>
+              <span className="font-mono text-[10px] text-gray-400">{progressPct}%</span>
+            </div>
+            <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mt-2">
+              <div
+                className="h-full bg-gradient-to-r from-aether-bronze to-aether-gold transition-all duration-500"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Footer / Summary */}
-        <div className="border-t border-gray-700/80 pt-4 space-y-3">
-          {/* Coupon Code Input */}
-          <form onSubmit={handleApplyCoupon} className="flex gap-2">
+        {/* Cart Items Scroll Area */}
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 divide-y divide-white/10">
+          {cartItems.length === 0 ? (
+            <div className="py-20 text-center">
+              <p className="font-display text-base uppercase tracking-widest text-gray-300">
+                Your Bag is Empty
+              </p>
+              <p className="font-sans text-xs text-gray-400 mt-1.5">
+                Click any sculpted product inside the 3D showroom to inspect and add it.
+              </p>
+              <button
+                onClick={() => openModal('catalog_search')}
+                className="mt-5 px-5 py-2.5 rounded-full bg-white text-aether-obsidian font-display text-xs font-semibold uppercase tracking-widest"
+              >
+                Explore Collection
+              </button>
+            </div>
+          ) : (
+            cartItems.map((item) => (
+              <div key={item.cartItemId} className="py-4 flex items-start gap-3.5">
+                {/* Colorway Material Swatch Box */}
+                <div
+                  className="w-12 h-14 rounded-xl border border-white/20 flex-shrink-0 shadow-inner relative overflow-hidden"
+                  style={{
+                    background: `linear-gradient(145deg, ${item.colorway.primary} 60%, ${item.colorway.secondary} 100%)`
+                  }}
+                >
+                  <span
+                    className="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full border border-black/30"
+                    style={{ backgroundColor: item.colorway.accent }}
+                  />
+                </div>
+
+                {/* Product Metadata */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-white truncate">
+                      {item.name}
+                    </h4>
+                    <button
+                      onClick={() => removeFromCart(item.cartItemId)}
+                      className="text-gray-500 hover:text-red-400 transition-colors"
+                      title="Remove item"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="font-mono text-[10px] text-gray-400 mt-0.5">
+                    {item.colorway.name} • {item.size}
+                  </div>
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg p-1">
+                      <button
+                        onClick={() => updateCartQuantity(item.cartItemId, item.quantity - 1)}
+                        className="p-1 hover:bg-white/10 rounded text-gray-300"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="font-mono text-xs text-white w-5 text-center">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => updateCartQuantity(item.cartItemId, item.quantity + 1)}
+                        className="p-1 hover:bg-white/10 rounded text-gray-300"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <span className="font-display text-sm font-semibold text-white">
+                      ${(item.unitPrice * item.quantity).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Summary & Checkout Footer */}
+        <div className="p-5 sm:p-6 border-t border-white/10 bg-black/30 space-y-4">
+          {/* Promo Code Form */}
+          <form onSubmit={handleApplyPromo} className="flex gap-2">
             <div className="relative flex-1">
-              <Tag className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-3" />
+              <Tag className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Discount Code (e.g. DRINKCOFFEE)"
+                placeholder="Promo code (try AETHER10 or VIP20)"
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
-                className="w-full bg-moyee-dark border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs font-condensed text-white placeholder-gray-500 focus:outline-none focus:border-moyee-pink uppercase"
+                className="w-full bg-white/5 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-aether-gold uppercase font-mono"
               />
             </div>
             <button
               type="submit"
-              className="bg-gray-800 hover:bg-moyee-pink text-white font-oswald text-xs font-bold px-3 rounded-xl border border-gray-600 transition-all"
+              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-display text-xs uppercase tracking-wider border border-white/15 transition-all"
             >
               Apply
             </button>
           </form>
 
-          {couponMessage && (
-            <p
-              className={`text-[11px] font-condensed ${
-                couponMessage.success ? 'text-green-400' : 'text-red-400'
-              }`}
-            >
-              {couponMessage.text}
+          {couponMsg && (
+            <p className={`text-[11px] font-sans ${couponMsg.ok ? 'text-emerald-400' : 'text-red-400'}`}>
+              {couponMsg.text}
             </p>
           )}
 
-          {/* Pricing Breakdown */}
-          <div className="space-y-1.5 text-xs font-condensed text-gray-300">
+          {/* Totals */}
+          <div className="space-y-1.5 text-xs font-sans text-gray-300">
             <div className="flex justify-between">
-              <span>Subtotal:</span>
-              <span className="font-bold text-white">€{totals.subtotal.toFixed(2)}</span>
+              <span>Subtotal</span>
+              <span className="font-mono text-white">${totals.subtotal.toLocaleString()}</span>
             </div>
-            {discountPercentage > 0 && (
-              <div className="flex justify-between text-green-400 font-bold">
-                <span>Discount ({discountCode}):</span>
-                <span>-€{totals.discountAmount.toFixed(2)}</span>
+            {discountPercent > 0 && (
+              <div className="flex justify-between text-emerald-400">
+                <span>Privilege ({promoCode} • {discountPercent}%)</span>
+                <span className="font-mono">-${totals.discount.toLocaleString()}</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span>Shipping (NL & EU):</span>
-              <span className="text-white">
-                {totals.shipping === 0 ? (
-                  <span className="text-moyee-yellow font-bold uppercase">FREE</span>
-                ) : (
-                  `€${totals.shipping.toFixed(2)}`
-                )}
+              <span>Express Courier</span>
+              <span className="font-mono text-white">
+                {totals.shipping === 0 ? 'COMPLIMENTARY' : `$${totals.shipping}`}
               </span>
             </div>
             <div className="flex justify-between text-gray-400 text-[11px]">
-              <span>Estimated VAT (9% Food/Coffee):</span>
-              <span>€{totals.tax.toFixed(2)}</span>
+              <span>Estimated Duties & Tax</span>
+              <span className="font-mono">${totals.tax.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between font-oswald text-lg font-bold text-white pt-2 border-t border-gray-700">
-              <span>TOTAL ORDER:</span>
-              <span className="text-moyee-yellow">€{totals.total.toFixed(2)}</span>
+            <div className="flex justify-between font-display text-lg font-semibold text-white pt-2.5 border-t border-white/10">
+              <span>Total</span>
+              <span className="text-aether-gold-light">${totals.total.toLocaleString()}</span>
             </div>
           </div>
 
-          {/* Proceed to Payment Action Button */}
           <button
             onClick={() => openModal('checkout')}
             disabled={cartItems.length === 0}
-            className="w-full bg-moyee-pink hover:bg-moyee-pink-hover disabled:bg-gray-700 disabled:text-gray-500 text-white font-oswald text-base font-bold uppercase tracking-wider py-3.5 rounded-xl shadow-2xl border-2 border-moyee-yellow flex items-center justify-center space-x-2 transition-all transform active:scale-95"
+            className="w-full bg-white hover:bg-aether-travertine disabled:bg-white/10 disabled:text-gray-500 text-aether-obsidian font-display text-sm font-semibold uppercase tracking-[0.18em] py-3.5 rounded-2xl shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
           >
-            <span>PROCEED TO PAYMENT</span>
-            <ArrowRight className="w-5 h-5 text-moyee-yellow" />
+            <span>Proceed to Checkout</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center justify-center gap-1.5 text-[10px] text-gray-400 font-condensed text-center">
-            <ShieldCheck className="w-3.5 h-3.5 text-green-400" />
-            <span>Secure 256-bit Encrypted Odoo 18 eCommerce Engine</span>
+          <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-gray-400 uppercase tracking-wider">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>256-Bit Encrypted • Instant Receipt</span>
           </div>
         </div>
       </div>

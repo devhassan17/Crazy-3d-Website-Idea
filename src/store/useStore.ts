@@ -1,378 +1,282 @@
 import { create } from 'zustand';
-import { Product, CartItem, StoreZoneId, ModalType, OdooOrder, WeightOption, GrindType } from '../types';
-import { MOYEE_PRODUCTS, STORE_ZONES } from '../data/products';
-import { sounds } from '../utils/audio';
+import {
+  ActiveModal,
+  CartItem,
+  CompletedOrder,
+  DepartmentId,
+  GraphicsQuality,
+  LightingMood,
+  NavigationMode,
+  ProductColorway,
+  StoreProduct
+} from '../types';
+import { DEPARTMENT_ZONES, STORE_PRODUCTS } from '../data/catalog';
 import { playerState } from '../utils/playerState';
+import { sounds } from '../utils/audio';
 
-/** Snapshot of the live (mutable) player position for UI such as the store map */
-const livePlayerPosition = (): [number, number, number] => [playerState.x, 1.7, playerState.z];
+const STORAGE_CART_KEY = 'aether_flagship_cart_v1';
+const STORAGE_WISHLIST_KEY = 'aether_flagship_wishlist_v1';
+const STORAGE_ORDERS_KEY = 'aether_flagship_orders_v1';
 
-/** Instantly move the player (used by teleports / entering the store) */
-const placePlayer = (pos: [number, number, number], yaw: number) => {
-  playerState.x = pos[0];
-  playerState.z = pos[2];
-  playerState.yaw = yaw;
-  playerState.targetYaw = yaw;
-  playerState.characterYaw = yaw + Math.PI;
+const loadJson = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
 };
 
+const saveJson = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+};
+
+const DEFAULT_CART: CartItem[] = [
+  {
+    cartItemId: 'strata-x-runner__chalk-gold__EU 42',
+    productId: 'strata-x-runner',
+    name: 'STRATA-X CARBON',
+    sku: 'AET-FW-01',
+    department: 'footwear',
+    colorway: STORE_PRODUCTS[0].colorways[0],
+    size: 'EU 42',
+    quantity: 1,
+    unitPrice: 380
+  }
+];
+
 interface StoreState {
-  // Navigation & World
-  playerPosition: [number, number, number];
-  targetPosition: [number, number, number] | null;
-  cameraTarget: [number, number, number];
-  playerRotationY: number;
-  currentZone: StoreZoneId;
-  isInsideStore: boolean;
-  hasSeenWelcome: boolean;
-  controlsMode: 'first_person' | 'click_to_move' | 'mobile_touch';
-  isPointerLocked: boolean;
-  mobileJoystickInput: { x: number; y: number };
-  isSprinting: boolean;
-  nearbyProduct: Product | null;
-  toastMessage: string | null;
-  cameraMode: 'third_person' | 'first_person';
-  isDriving: boolean;
-  nearCar: boolean;
+  // Navigation & Camera
+  activeDepartment: DepartmentId;
+  navigationMode: NavigationMode;
+  focusedProductId: string | null;
+  hoveredProductId: string | null;
+  hasEnteredFlagship: boolean;
 
-  // Actions for Navigation
-  setPlayerPosition: (pos: [number, number, number]) => void;
-  setTargetPosition: (pos: [number, number, number] | null) => void;
-  setCameraTarget: (target: [number, number, number]) => void;
-  setPlayerRotationY: (rot: number) => void;
-  rotatePlayerY: (deltaAngle: number) => void;
-  turnAround180: () => void;
-  setCurrentZone: (zone: StoreZoneId) => void;
-  setIsInsideStore: (inside: boolean) => void;
-  setPointerLocked: (locked: boolean) => void;
-  setControlsMode: (mode: 'first_person' | 'click_to_move' | 'mobile_touch') => void;
-  setMobileJoystickInput: (input: { x: number; y: number }) => void;
-  toggleSprint: () => void;
-  toggleCameraMode: () => void;
-  setNearCar: (near: boolean) => void;
-  toggleDriving: () => void;
-  setNearbyProduct: (product: Product | null) => void;
-  quickPickProduct: (product: Product) => void;
-  showToast: (msg: string) => void;
-  enterStoreCinematic: () => void;
-  teleportToZone: (zoneId: StoreZoneId) => void;
+  // Live 3D Product Colorways (map productId -> colorwayId so changing color in UI updates the 3D showroom!)
+  selectedColorways: Record<string, string>;
+  setProductColorway: (productId: string, colorwayId: string) => void;
 
-  // Active Modals & Selected Product
-  activeModal: ModalType;
-  selectedProduct: Product | null;
-  openModal: (modal: ModalType) => void;
+  // Camera Actions
+  flyToDepartment: (dept: DepartmentId) => void;
+  flyToProduct: (product: StoreProduct, openStudio?: boolean) => void;
+  glideToFloorPoint: (x: number, z: number) => void;
+  setNavigationMode: (mode: NavigationMode) => void;
+  setHoveredProductId: (id: string | null) => void;
+  enterFlagship: () => void;
+
+  // Modals
+  activeModal: ActiveModal;
+  selectedProduct: StoreProduct | null;
+  openModal: (modal: ActiveModal) => void;
   closeModal: () => void;
-  openProductDetail: (product: Product) => void;
+  inspectProduct: (product: StoreProduct) => void;
 
-  // Cart Management
+  // Visual / WebGL Engine Settings
+  lightingMood: LightingMood;
+  setLightingMood: (mood: LightingMood) => void;
+  graphicsQuality: GraphicsQuality;
+  setGraphicsQuality: (quality: GraphicsQuality) => void;
+  isAudioMuted: boolean;
+  toggleAudio: () => void;
+  showPerfBadge: boolean;
+  togglePerfBadge: () => void;
+
+  // E-Commerce Cart, Wishlist, Promo & Orders
   cartItems: CartItem[];
-  discountCode: string;
-  discountPercentage: number;
-  addToCart: (
-    product: Product,
-    selectedWeight: WeightOption,
-    selectedGrind: GrindType,
-    quantity: number,
-    isSubscription?: boolean,
-    frequency?: 'Weekly' | 'Bi-Weekly' | 'Monthly' | 'Every 2 Months'
-  ) => void;
+  wishlistIds: string[];
+  orders: CompletedOrder[];
+  promoCode: string;
+  discountPercent: number;
+  toastMessage: string | null;
+
+  addToCart: (product: StoreProduct, colorway: ProductColorway, size: string, quantity?: number) => void;
   removeFromCart: (cartItemId: string) => void;
-  updateQuantity: (cartItemId: string, qty: number) => void;
-  applyDiscountCode: (code: string) => { success: boolean; message: string };
+  updateCartQuantity: (cartItemId: string, qty: number) => void;
   clearCart: () => void;
+  toggleWishlist: (productId: string) => void;
+  applyPromoCode: (code: string) => { success: boolean; message: string };
+  placeOrder: (details: {
+    customerName: string;
+    customerEmail: string;
+    shippingAddress: string;
+    shippingMethod: string;
+  }) => CompletedOrder;
   getCartTotals: () => {
     subtotal: number;
-    discountAmount: number;
+    discount: number;
     shipping: number;
     tax: number;
     total: number;
     itemCount: number;
+    freeShippingRemaining: number;
   };
+  showToast: (msg: string) => void;
+}
 
-  // Golden Coffee Bean Hunt (Gamification)
-  foundBeanIds: string[];
-  collectBean: (beanId: string) => void;
-
-  // Settings & Immersion
-  dayNightMode: 'day' | 'night';
-  toggleDayNight: () => void;
-  graphicsQuality: 'low' | 'medium' | 'high';
-  setGraphicsQuality: (quality: 'low' | 'medium' | 'high') => void;
-  isAudioMuted: boolean;
-  toggleAudio: () => void;
-
-  // Odoo 18 Integration
-  isOdooConnected: boolean;
-  odooSessionToken: string;
-  recentOrders: OdooOrder[];
-  trackOrder: (orderRef: string) => OdooOrder | null;
-  checkoutUrl: string;
+const initialColorways: Record<string, string> = {};
+for (const p of STORE_PRODUCTS) {
+  initialColorways[p.id] = p.colorways[0].id;
 }
 
 export const useStore = create<StoreState>((set, get) => ({
-  // Initial starting position outside on the Amsterdam street
-  playerPosition: [0, 1.7, 24],
-  targetPosition: null,
-  cameraTarget: [0, 2.2, 14],
-  playerRotationY: 0,
-  currentZone: 'exterior',
-  isInsideStore: false,
-  hasSeenWelcome: false,
-  controlsMode: 'first_person',
-  isPointerLocked: false,
-  mobileJoystickInput: { x: 0, y: 0 },
-  isSprinting: false,
-  nearbyProduct: null,
-  toastMessage: null,
-  cameraMode: 'third_person',
-  isDriving: false,
-  nearCar: false,
+  activeDepartment: 'atrium',
+  navigationMode: 'guided',
+  focusedProductId: null,
+  hoveredProductId: null,
+  hasEnteredFlagship: false,
+  selectedColorways: initialColorways,
 
-  setPlayerPosition: (pos) => set({ playerPosition: pos }),
-  setTargetPosition: (pos) => set({ targetPosition: pos }),
-  setCameraTarget: (target) => set({ cameraTarget: target }),
-  setPlayerRotationY: (rot) => set({ playerRotationY: rot }),
-  // Rotation lives in the mutable playerState; the camera eases towards targetYaw
-  rotatePlayerY: (deltaAngle) => {
-    playerState.targetYaw += deltaAngle;
-  },
-  turnAround180: () => {
-    playerState.targetYaw += Math.PI;
-  },
-  // Only notify subscribers when the value actually changes
-  setCurrentZone: (zone) => {
-    if (get().currentZone !== zone) set({ currentZone: zone });
-  },
-  setIsInsideStore: (inside) => {
-    if (get().isInsideStore !== inside) set({ isInsideStore: inside });
-  },
-  setPointerLocked: (locked) => set({ isPointerLocked: locked }),
-  setControlsMode: (mode) => set({ controlsMode: mode }),
-  // Non-reactive: called on every touchmove, so it must not re-render the app
-  setMobileJoystickInput: (input) => {
-    playerState.joyX = input.x;
-    playerState.joyY = input.y;
-  },
-  toggleSprint: () => set((state) => ({ isSprinting: !state.isSprinting })),
-  toggleCameraMode: () => {
+  setProductColorway: (productId, colorwayId) => {
     sounds.playClick();
-    const next = get().cameraMode === 'third_person' ? 'first_person' : 'third_person';
-    playerState.cameraMode = next;
-    set({ cameraMode: next });
-    get().showToast(next === 'third_person' ? '🎥 Camera: GTA V 3rd-Person View' : '👁️ Camera: 1st-Person View');
-  },
-  setNearCar: (near) => {
-    if (get().nearCar !== near) set({ nearCar: near });
-  },
-  toggleDriving: () => {
-    if (get().isDriving) {
-      sounds.playClick();
-      playerState.isDriving = false;
-      playerState.carSpeed = 0;
-      playerState.x = playerState.carX;
-      playerState.z = Math.min(18.8, playerState.carZ - 2.2);
-      set({ isDriving: false });
-      get().showToast('🚶 Exited Vehicle — On Foot');
-    } else if (!get().isInsideStore) {
-      sounds.playCarEngine();
-      playerState.isDriving = true;
-      playerState.cameraMode = 'third_person';
-      set({ isDriving: true, cameraMode: 'third_person', targetPosition: null });
-      get().showToast('🏎️ Driving Pegassi GT — [W/S] Throttle • [A/D] Steer • [G] Exit');
-    }
-  },
-  setNearbyProduct: (product) => set({ nearbyProduct: product }),
-  quickPickProduct: (product) => {
-    const defaultWeight = product.weights.find((w) => w.isDefault)?.label || product.weights[0].label;
-    const defaultGrind = product.grindOptions[0] || 'Whole Beans';
-    get().addToCart(product, defaultWeight, defaultGrind, 1);
-    get().showToast(`🛒 Added ${product.name} to Basket! (€${product.price.toFixed(2)})`);
-  },
-  showToast: (msg) => {
-    set({ toastMessage: msg });
-    setTimeout(() => {
-      if (get().toastMessage === msg) {
-        set({ toastMessage: null });
-      }
-    }, 2800);
+    set((s) => ({
+      selectedColorways: { ...s.selectedColorways, [productId]: colorwayId }
+    }));
   },
 
-  enterStoreCinematic: () => {
-    sounds.playDoorChime();
-    sounds.startStoreAmbiance();
-    playerState.isDriving = false;
-    placePlayer([0, 1.7, 12], 0);
+  flyToDepartment: (dept) => {
+    const zone = DEPARTMENT_ZONES.find((z) => z.id === dept);
+    if (!zone) return;
+    sounds.playClick();
+    playerState.targetCamX = zone.cameraPos[0];
+    playerState.targetCamY = zone.cameraPos[1];
+    playerState.targetCamZ = zone.cameraPos[2];
+    playerState.targetLookX = zone.cameraTarget[0];
+    playerState.targetLookY = zone.cameraTarget[1];
+    playerState.targetLookZ = zone.cameraTarget[2];
+
+    const dx = zone.cameraTarget[0] - zone.cameraPos[0];
+    const dz = zone.cameraTarget[2] - zone.cameraPos[2];
+    const yaw = Math.atan2(-dx, -dz);
+    playerState.targetYaw = yaw;
+    playerState.targetPitch = -0.04;
+
     set({
-      hasSeenWelcome: true,
-      isInsideStore: true,
-      isDriving: false,
-      currentZone: 'entrance',
-      playerPosition: [0, 1.7, 12],
-      cameraTarget: [0, 2.0, 0],
-      playerRotationY: 0,
+      activeDepartment: dept,
+      focusedProductId: null,
       activeModal: null
     });
   },
 
-  teleportToZone: (zoneId) => {
-    const zone = STORE_ZONES.find((z) => z.id === zoneId);
-    if (zone) {
-      sounds.playClick();
-      const isInside = zoneId !== 'exterior';
-      playerState.isDriving = false;
-      placePlayer(zone.position, zone.rotationY);
-      set({
-        currentZone: zoneId,
-        isDriving: false,
-        playerPosition: [...zone.position],
-        cameraTarget: [...zone.cameraTarget],
-        playerRotationY: zone.rotationY,
-        isInsideStore: isInside,
-        targetPosition: null,
-        activeModal: null
-      });
+  flyToProduct: (product, openStudio = true) => {
+    sounds.playClick();
+    const { focusCam, focusTarget } = product.display;
+    playerState.targetCamX = focusCam[0];
+    playerState.targetCamY = focusCam[1];
+    playerState.targetCamZ = focusCam[2];
+    playerState.targetLookX = focusTarget[0];
+    playerState.targetLookY = focusTarget[1];
+    playerState.targetLookZ = focusTarget[2];
+
+    const dx = focusTarget[0] - focusCam[0];
+    const dz = focusTarget[2] - focusCam[2];
+    playerState.targetYaw = Math.atan2(-dx, -dz);
+    playerState.targetPitch = -0.06;
+
+    set({
+      activeDepartment: product.department,
+      focusedProductId: product.id,
+      selectedProduct: product,
+      activeModal: openStudio ? 'product_studio' : null
+    });
+  },
+
+  glideToFloorPoint: (x, z) => {
+    // Clamp inside navigable gallery floor
+    const clampedX = Math.max(-9.2, Math.min(9.2, x));
+    const clampedZ = Math.max(-9.5, Math.min(13.2, z));
+
+    // Avoid standing inside central atrium table
+    if (Math.abs(clampedX) < 3.1 && clampedZ > -2.1 && clampedZ < 1.1) {
+      return;
     }
+
+    const dx = clampedX - playerState.camX;
+    const dz = clampedZ - playerState.camZ;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.35) return;
+
+    playerState.targetCamX = clampedX;
+    playerState.targetCamY = 1.92;
+    playerState.targetCamZ = clampedZ;
+
+    // Look gently in the direction of travel
+    const dirX = dx / dist;
+    const dirZ = dz / dist;
+    playerState.targetLookX = clampedX + dirX * 5.5;
+    playerState.targetLookY = 1.55;
+    playerState.targetLookZ = clampedZ + dirZ * 5.5;
+    playerState.targetYaw = Math.atan2(-dirX, -dirZ);
+
+    // Trigger GLSL ground ripple
+    playerState.rippleX = clampedX;
+    playerState.rippleZ = clampedZ;
+    playerState.rippleTime = performance.now() / 1000;
+
+    set({ focusedProductId: null });
+  },
+
+  setNavigationMode: (mode) => {
+    sounds.playClick();
+    if (mode === 'freewalk') {
+      // Sync yaw to current look vector
+      const dx = playerState.lookX - playerState.camX;
+      const dz = playerState.lookZ - playerState.camZ;
+      const yaw = Math.atan2(-dx, -dz);
+      playerState.yaw = yaw;
+      playerState.targetYaw = yaw;
+      playerState.pitch = -0.03;
+      playerState.targetPitch = -0.03;
+      get().showToast('Free-Walk Active — Use WASD + Drag to Explore');
+    } else {
+      get().showToast('Guided Boutique Mode — Click Any Floor or Product');
+    }
+    set({ navigationMode: mode });
+  },
+
+  setHoveredProductId: (id) => {
+    if (get().hoveredProductId !== id) set({ hoveredProductId: id });
+  },
+
+  enterFlagship: () => {
+    sounds.playDoorChime();
+    sounds.startStoreAmbiance();
+    set({ hasEnteredFlagship: true, activeModal: null });
   },
 
   activeModal: 'welcome',
   selectedProduct: null,
   openModal: (modal) => {
     sounds.playClick();
-    set({ activeModal: modal, playerPosition: livePlayerPosition() });
+    set({ activeModal: modal });
   },
-  closeModal: () => set({ activeModal: null, selectedProduct: null }),
-  openProductDetail: (product) => {
+  closeModal: () => set({ activeModal: null }),
+  inspectProduct: (product) => {
+    get().flyToProduct(product, true);
+  },
+
+  lightingMood: 'daylight',
+  setLightingMood: (mood) => {
     sounds.playClick();
-    set({ activeModal: 'product_detail', selectedProduct: product, playerPosition: livePlayerPosition() });
+    set({ lightingMood: mood });
+    const labels: Record<LightingMood, string> = {
+      daylight: 'Milan Golden Daylight',
+      night: 'Tokyo Gallery Night',
+      studio: 'Architectural White Studio'
+    };
+    get().showToast(`Lighting Mood: ${labels[mood]}`);
   },
 
-  // Cart
-  cartItems: [
-    // Preload with bestseller so checkout counter and cart immediately look lively
-    {
-      cartItemId: 'triple-blend-default',
-      product: MOYEE_PRODUCTS[0],
-      selectedWeight: '1kg',
-      selectedGrind: 'Whole Beans',
-      quantity: 1,
-      isSubscription: false,
-      unitPrice: 23.00,
-      subtotal: 23.00
-    }
-  ],
-  discountCode: '',
-  discountPercentage: 0,
-
-  addToCart: (product, selectedWeight, selectedGrind, quantity, isSubscription = false, frequency = 'Monthly') => {
-    sounds.playAddToCart();
-    const weightOpt = product.weights.find((w) => w.label === selectedWeight) || product.weights[0];
-    const unitPrice = Number((product.price * weightOpt.priceMultiplier).toFixed(2));
-    const subtotal = Number((unitPrice * quantity).toFixed(2));
-
-    const cartItemId = `${product.id}-${selectedWeight}-${selectedGrind || 'beans'}-${isSubscription ? 'sub' : 'one'}`;
-
-    const existingIndex = get().cartItems.findIndex((item) => item.cartItemId === cartItemId);
-    if (existingIndex > -1) {
-      const updated = [...get().cartItems];
-      updated[existingIndex].quantity += quantity;
-      updated[existingIndex].subtotal = Number((updated[existingIndex].quantity * unitPrice).toFixed(2));
-      set({ cartItems: updated });
-    } else {
-      const newItem: CartItem = {
-        cartItemId,
-        product,
-        selectedWeight,
-        selectedGrind,
-        quantity,
-        isSubscription,
-        subscriptionFrequency: isSubscription ? frequency : undefined,
-        unitPrice,
-        subtotal
-      };
-      set({ cartItems: [...get().cartItems, newItem] });
-    }
-  },
-
-  removeFromCart: (cartItemId) => {
+  graphicsQuality: 'ultra',
+  setGraphicsQuality: (quality) => {
     sounds.playClick();
-    set({ cartItems: get().cartItems.filter((i) => i.cartItemId !== cartItemId) });
+    set({ graphicsQuality: quality });
+    get().showToast(`WebGL Graphics: ${quality.toUpperCase()}`);
   },
-
-  updateQuantity: (cartItemId, qty) => {
-    if (qty <= 0) {
-      get().removeFromCart(cartItemId);
-      return;
-    }
-    const updated = get().cartItems.map((item) => {
-      if (item.cartItemId === cartItemId) {
-        return {
-          ...item,
-          quantity: qty,
-          subtotal: Number((item.unitPrice * qty).toFixed(2))
-        };
-      }
-      return item;
-    });
-    set({ cartItems: updated });
-  },
-
-  applyDiscountCode: (code) => {
-    const clean = code.trim().toUpperCase();
-    if (clean === 'DRINKCOFFEE') {
-      sounds.playClick();
-      set({ discountCode: clean, discountPercentage: 10 });
-      return { success: true, message: '🎉 Code DRINKCOFFEE applied! 10% discount added.' };
-    } else if (clean === 'BEANHUNT15') {
-      sounds.playBeanFound();
-      set({ discountCode: clean, discountPercentage: 15 });
-      return { success: true, message: '🏆 Golden Bean Master Code applied! 15% discount.' };
-    }
-    return { success: false, message: 'Invalid coupon code. Try DRINKCOFFEE' };
-  },
-
-  clearCart: () => set({ cartItems: [] }),
-
-  getCartTotals: () => {
-    const items = get().cartItems;
-    const subtotal = items.reduce((acc, item) => acc + item.subtotal, 0);
-    const discountAmount = Number(((subtotal * get().discountPercentage) / 100).toFixed(2));
-    const discountedSubtotal = subtotal - discountAmount;
-
-    // Shipping rules based on Moyee website:
-    // Subscriptions: €0
-    // Any order with total > €45 or 2+ kg: €2
-    // Otherwise standard delivery: €5
-    const hasSubscription = items.some((i) => i.isSubscription);
-    const shipping = hasSubscription || discountedSubtotal > 45 ? 0 : 4.95;
-    const total = Number((discountedSubtotal + shipping).toFixed(2));
-    const tax = Number((total * 0.09).toFixed(2)); // 9% food/coffee VAT in NL
-    const itemCount = items.reduce((acc, item) => acc + item.quantity, 0);
-
-    return { subtotal, discountAmount, shipping, tax, total, itemCount };
-  },
-
-  // Golden Bean Hunt
-  foundBeanIds: [],
-  collectBean: (beanId) => {
-    if (!get().foundBeanIds.includes(beanId)) {
-      sounds.playBeanFound();
-      const nextFound = [...get().foundBeanIds, beanId];
-      set({ foundBeanIds: nextFound, activeModal: 'bean_found' });
-      if (nextFound.length >= 5) {
-        get().applyDiscountCode('BEANHUNT15');
-      }
-    }
-  },
-
-  // Settings
-  dayNightMode: 'day',
-  toggleDayNight: () => {
-    sounds.playClick();
-    set({ dayNightMode: get().dayNightMode === 'day' ? 'night' : 'day' });
-  },
-
-  graphicsQuality: 'high',
-  setGraphicsQuality: (quality) => set({ graphicsQuality: quality }),
 
   isAudioMuted: false,
   toggleAudio: () => {
@@ -381,40 +285,141 @@ export const useStore = create<StoreState>((set, get) => ({
     set({ isAudioMuted: next });
   },
 
-  // Odoo Integration
-  isOdooConnected: true,
-  odooSessionToken: 'odoo18_live_b2c_' + Math.random().toString(36).substring(7),
-  recentOrders: [
-    {
-      orderRef: 'C34289',
-      date: '2026-10-21',
-      status: 'Delivered',
-      items: [{ name: 'Triple Blend 1kg', qty: 2, price: 23.00 }],
-      total: 46.00,
-      carrier: 'PostNL Green Express',
-      trackingNumber: '3SORIGIN9876543NL',
-      originFacility: 'Nairobi Roastery, Kenya'
-    },
-    {
-      orderRef: 'C34300',
-      date: '2026-10-25',
-      status: 'In transit',
-      items: [
-        { name: 'Double Blend 1kg (Subscription)', qty: 1, price: 25.00 },
-        { name: 'Espresso Capsules (25 Pods)', qty: 2, price: 10.00 }
-      ],
-      total: 45.00,
-      carrier: 'DHL Climate Protect',
-      trackingNumber: '3SORIGIN1122334NL',
-      originFacility: 'Addis Ababa ISO Facility, Ethiopia'
-    }
-  ],
+  showPerfBadge: true,
+  togglePerfBadge: () => set((s) => ({ showPerfBadge: !s.showPerfBadge })),
 
-  trackOrder: (orderRef) => {
-    const clean = orderRef.trim().toUpperCase();
-    const found = get().recentOrders.find((o) => o.orderRef === clean);
-    return found || null;
+  cartItems: loadJson<CartItem[]>(STORAGE_CART_KEY, DEFAULT_CART),
+  wishlistIds: loadJson<string[]>(STORAGE_WISHLIST_KEY, ['chronos-ti-41']),
+  orders: loadJson<CompletedOrder[]>(STORAGE_ORDERS_KEY, []),
+  promoCode: '',
+  discountPercent: 0,
+  toastMessage: null,
+
+  addToCart: (product, colorway, size, quantity = 1) => {
+    sounds.playAddToCart();
+    const cartItemId = `${product.id}__${colorway.id}__${size}`;
+    const current = get().cartItems;
+    const idx = current.findIndex((i) => i.cartItemId === cartItemId);
+    let next: CartItem[];
+
+    if (idx >= 0) {
+      next = current.map((item, i) =>
+        i === idx ? { ...item, quantity: item.quantity + quantity } : item
+      );
+    } else {
+      next = [
+        ...current,
+        {
+          cartItemId,
+          productId: product.id,
+          name: product.name,
+          sku: product.sku,
+          department: product.department,
+          colorway,
+          size,
+          quantity,
+          unitPrice: product.price
+        }
+      ];
+    }
+
+    saveJson(STORAGE_CART_KEY, next);
+    set({ cartItems: next });
+    get().showToast(`Added ${product.name} (${colorway.name}) to Bag`);
   },
 
-  checkoutUrl: '#checkout'
+  removeFromCart: (cartItemId) => {
+    sounds.playClick();
+    const next = get().cartItems.filter((i) => i.cartItemId !== cartItemId);
+    saveJson(STORAGE_CART_KEY, next);
+    set({ cartItems: next });
+  },
+
+  updateCartQuantity: (cartItemId, qty) => {
+    if (qty <= 0) {
+      get().removeFromCart(cartItemId);
+      return;
+    }
+    const next = get().cartItems.map((i) =>
+      i.cartItemId === cartItemId ? { ...i, quantity: qty } : i
+    );
+    saveJson(STORAGE_CART_KEY, next);
+    set({ cartItems: next });
+  },
+
+  clearCart: () => {
+    saveJson(STORAGE_CART_KEY, []);
+    set({ cartItems: [], promoCode: '', discountPercent: 0 });
+  },
+
+  toggleWishlist: (productId) => {
+    sounds.playClick();
+    const current = get().wishlistIds;
+    const exists = current.includes(productId);
+    const next = exists ? current.filter((id) => id !== productId) : [...current, productId];
+    saveJson(STORAGE_WISHLIST_KEY, next);
+    set({ wishlistIds: next });
+    get().showToast(exists ? 'Removed from Saved Wishlist' : 'Saved to Wishlist');
+  },
+
+  applyPromoCode: (code) => {
+    const clean = code.trim().toUpperCase();
+    if (clean === 'AETHER10') {
+      sounds.playAddToCart();
+      set({ promoCode: clean, discountPercent: 10 });
+      return { success: true, message: 'Code AETHER10 applied — 10% off your order.' };
+    }
+    if (clean === 'VIP20') {
+      sounds.playAddToCart();
+      set({ promoCode: clean, discountPercent: 20 });
+      return { success: true, message: 'VIP20 applied — 20% Private Client Privilege.' };
+    }
+    return { success: false, message: 'Invalid code. Try AETHER10 or VIP20.' };
+  },
+
+  placeOrder: ({ customerName, customerEmail, shippingAddress, shippingMethod }) => {
+    const totals = get().getCartTotals();
+    const order: CompletedOrder = {
+      orderId: `AET-${Math.floor(100000 + Math.random() * 900000)}`,
+      createdAt: new Date().toLocaleString(),
+      customerName,
+      customerEmail,
+      shippingAddress,
+      shippingMethod,
+      items: [...get().cartItems],
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      shipping: totals.shipping,
+      tax: totals.tax,
+      total: totals.total
+    };
+    const nextOrders = [order, ...get().orders];
+    saveJson(STORAGE_ORDERS_KEY, nextOrders);
+    saveJson(STORAGE_CART_KEY, []);
+    set({ orders: nextOrders, cartItems: [], promoCode: '', discountPercent: 0 });
+    return order;
+  },
+
+  getCartTotals: () => {
+    const items = get().cartItems;
+    const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
+    const discount = Math.round((subtotal * get().discountPercent) / 100);
+    const afterDiscount = Math.max(0, subtotal - discount);
+    const freeThreshold = 500;
+    const shipping = afterDiscount === 0 || afterDiscount >= freeThreshold ? 0 : 25;
+    const tax = Math.round(afterDiscount * 0.08);
+    const total = afterDiscount + shipping + tax;
+    const itemCount = items.reduce((acc, i) => acc + i.quantity, 0);
+    const freeShippingRemaining = Math.max(0, freeThreshold - afterDiscount);
+    return { subtotal, discount, shipping, tax, total, itemCount, freeShippingRemaining };
+  },
+
+  showToast: (msg) => {
+    set({ toastMessage: msg });
+    setTimeout(() => {
+      if (get().toastMessage === msg) {
+        set({ toastMessage: null });
+      }
+    }, 3000);
+  }
 }));

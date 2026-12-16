@@ -1,28 +1,38 @@
-// Mutable, non-reactive player & vehicle state for 60fps GTA V gameplay.
-// Updated every frame by PlayerController WITHOUT triggering React re-renders.
+// Zero-re-render mutable camera, movement, and WebGL performance telemetry.
+// Read and mutated directly inside requestAnimationFrame / useFrame.
+
 export const playerState = {
-  x: 0,
-  z: 23,
-  /** Smoothed camera yaw actually applied to the camera */
+  // Active camera position & smooth spring target (used in Guided + Freewalk modes)
+  camX: 0,
+  camY: 2.15,
+  camZ: 13.0,
+  targetCamX: 0,
+  targetCamY: 2.15,
+  targetCamZ: 13.0,
+
+  // Smooth look-at focus point
+  lookX: 0,
+  lookY: 1.75,
+  lookZ: -2.5,
+  targetLookX: 0,
+  targetLookY: 1.75,
+  targetLookZ: -2.5,
+
+  // Freewalk orientation
   yaw: 0,
-  /** Target yaw the camera eases towards (UI turn buttons & mouse write here) */
   targetYaw: 0,
-  /** Character facing direction in 3rd-person mode */
-  characterYaw: Math.PI,
-  /** Current movement speed (m/s) for animations & radar */
-  speed: 0,
-  /** Camera view mode: 'third_person' (GTA V follow cam) or 'first_person' */
-  cameraMode: 'third_person' as 'first_person' | 'third_person',
-  /** Whether the player is currently driving the curbside sports car */
-  isDriving: false,
-  /** Sports car world position & heading */
-  carX: -8.5,
-  carZ: 22.8,
-  carYaw: 0,
-  carSpeed: 0,
-  /** Distance from player to driveable sports car */
-  distToCar: 99,
-  /** Analog joystick input (-1..1); written by MobileControls on touchmove */
+  pitch: -0.04,
+  targetPitch: -0.04,
+
+  // Mobile analog joystick
   joyX: 0,
-  joyY: 0
+  joyY: 0,
+
+  // Interactive ground click ripple coordinate & timestamp
+  rippleX: 0,
+  rippleZ: 0,
+  rippleTime: -10,
+
+  // Live FPS telemetry (updated smoothly every ~400ms)
+  fps: 60
 };
