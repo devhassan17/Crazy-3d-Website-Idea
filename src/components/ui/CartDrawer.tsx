@@ -171,9 +171,8 @@ export const CartDrawer: React.FC = () => {
             href={CREATOR_CONFIG.pricingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`w-full bg-[#171614] hover:bg-[#2C2A27] text-[#F7F4EE] text-xs font-medium uppercase tracking-[0.16em] py-3.5 rounded-sm flex items-center justify-center gap-2 transition-colors ${
-              cartItems.length === 0 ? 'pointer-events-none opacity-40' : ''
-            }`}
+            className={`w-full bg-[#171614] hover:bg-[#2C2A27] text-[#F7F4EE] text-xs font-medium uppercase tracking-[0.16em] py-3.5 rounded-sm flex items-center justify-center gap-2 transition-colors ${cartItems.length === 0 ? 'pointer-events-none opacity-40' : ''
+              }`}
           >
             <span>Buy on Managemyweb.co</span>
             <ArrowUpRight className="w-4 h-4" />
